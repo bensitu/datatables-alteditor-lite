@@ -86,7 +86,16 @@ export async function refreshDataTable<TRow extends object>(
       table.off(prepareRequestEvent, prepareRequest);
       const onError = options.error;
       options.error = function (...details) {
-        finish(new Error('DataTables Ajax refresh failed.'));
+        const [request, textStatus, errorThrown] = details;
+        const status: unknown =
+          typeof request === 'object' && request !== null
+            ? Reflect.get(request, 'status')
+            : undefined;
+        finish(
+          new Error('DataTables Ajax refresh failed.', {
+            cause: { status, textStatus, errorThrown },
+          }),
+        );
         return onError?.apply(this, details);
       };
       const onSuccess = options.success;

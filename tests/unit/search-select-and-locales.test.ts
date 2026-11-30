@@ -119,6 +119,17 @@ describe('SearchSelect local filtering', () => {
     ]);
   });
 
+  it('distinguishes voiced kana and matches their decomposed equivalents', () => {
+    const options = ['は', 'ば', 'ぱ'].map((label) => ({
+      option: { label, value: label },
+      token: label,
+    }));
+    expect(filterSearchOptions(options, 'は', 'ja', 1, false)).toEqual([options[0]]);
+    expect(filterSearchOptions(options, 'は\u3099', 'ja', 1, false)).toEqual([
+      options[1],
+    ]);
+  });
+
   it('sorts with a collator and falls back for an invalid locale', () => {
     expect(
       filterSearchOptions(entries, '', 'en', 0, true).map(({ option }) => option.label),

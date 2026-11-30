@@ -1,3 +1,18 @@
+const editorErrorBrand = Symbol.for('datatables-alteditor-lite.error');
+
+export function isAltEditorLiteError(error: unknown): error is AltEditorLiteError {
+  try {
+    return (
+      error instanceof AltEditorLiteError ||
+      (typeof error === 'object' &&
+        error !== null &&
+        Object.getOwnPropertyDescriptor(error, editorErrorBrand)?.value === true)
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Configuration accepted by the public base error.
  */
@@ -41,6 +56,7 @@ export class AltEditorLiteError extends Error {
       options.message,
       options.cause === undefined ? undefined : { cause: options.cause },
     );
+    Object.defineProperty(this, editorErrorBrand, { value: true });
     this.name = new.target.name;
     this.code = options.code;
     this.fieldErrors = options.fieldErrors;

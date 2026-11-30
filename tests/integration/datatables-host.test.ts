@@ -227,7 +227,10 @@ describe('DataTablesHost', () => {
       api.ajax.url(`http://127.0.0.1:${String(address.port)}/records`);
       const { signal } = new AbortController();
       const refresh = host.refresh(signal);
-      const failure = expect(refresh).rejects.toThrow('DataTables Ajax refresh failed.');
+      const failure = expect(refresh).rejects.toMatchObject({
+        message: 'DataTables Ajax refresh failed.',
+        cause: { status: 503 },
+      });
       const respond = await requestReceived.promise;
       api.draw(false);
       respond();

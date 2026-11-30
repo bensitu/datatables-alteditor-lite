@@ -324,7 +324,9 @@ test('runs a consumer-defined field through the public browser API', async ({ pa
   expect(destroyedCount).toBe(1);
 });
 
-test('requires the main browser bundle before a language bundle', async ({ page }) => {
+test('registers a language after the standalone browser bundle is available', async ({
+  page,
+}) => {
   await page.setContent('<!doctype html><html><body></body></html>');
   const pageErrorPromise = page.waitForEvent('pageerror');
 
@@ -334,6 +336,19 @@ test('requires the main browser bundle before a language bundle', async ({ page 
   expect(pageError.message).toContain(
     'The AltEditorLite browser bundle must be loaded before a language bundle.',
   );
+
+  await page.addScriptTag({
+    path: resolve(repositoryRoot, 'dist/umd/alt-editor-lite-standalone.js'),
+  });
+  await page.addScriptTag({ path: japaneseLocaleBundlePath });
+  expect(
+    await page.evaluate(() => {
+      const { AltEditorLiteStandalone: standalone } = globalThis as typeof globalThis & {
+        AltEditorLiteStandalone: { getLocale(name: string): { locale: string } };
+      };
+      return standalone.getLocale('ja').locale;
+    }),
+  ).toBe('ja');
 });
 
 for (const suffix of ['', '.min']) {

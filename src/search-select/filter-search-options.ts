@@ -29,7 +29,10 @@ function cacheLocaleValue<TValue>(
 }
 
 function normalizeSearchText(text: string, locale: string): string {
-  const compatibilityText = text.normalize('NFKD').replace(/\p{M}+/gu, '');
+  const compatibilityText = text
+    .normalize('NFKD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC');
 
   try {
     return compatibilityText.toLocaleLowerCase(locale);

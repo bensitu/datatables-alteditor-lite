@@ -1,6 +1,7 @@
 import {
   AltEditorLiteError,
   EditorDestroyedError,
+  isAltEditorLiteError,
 } from '../core/alt-editor-lite-error.js';
 import { resolveFieldValueComparator } from '../core/field-value-comparator.js';
 import { freezeEditorValues } from '../core/freeze-editor-values.js';
@@ -262,7 +263,7 @@ export class EditorFormController<
           fields: this.dependencyFieldByName,
           lifecycleSignal: this.lifecycleAbortController.signal,
           normalizeError: (error) =>
-            error instanceof AltEditorLiteError
+            isAltEditorLiteError(error)
               ? error
               : new AltEditorLiteError({
                   cause: error,
@@ -752,15 +753,14 @@ export class EditorFormController<
       await settleWithAbort(controller.runOnChange(callbackValues, signal), signal);
     } catch (error: unknown) {
       if (!signal.aborted) {
-        const operationError =
-          error instanceof AltEditorLiteError
-            ? error
-            : new AltEditorLiteError({
-                cause: error,
-                code: 'FIELD_CHANGE',
-                message: this.language.errors.generic,
-                retryable: true,
-              });
+        const operationError = isAltEditorLiteError(error)
+          ? error
+          : new AltEditorLiteError({
+              cause: error,
+              code: 'FIELD_CHANGE',
+              message: this.language.errors.generic,
+              retryable: true,
+            });
         let didShowAssociatedError = false;
         let hasUnmatchedError = false;
         for (const [errorFieldName, fieldMessage] of Object.entries(

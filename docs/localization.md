@@ -163,7 +163,7 @@ AltEditorLite.getLocale('fr-fr'); // canonical lookup
 ```
 
 Included Browser Global language bundles remain available for static script-tag
-setups and register themselves after the main bundle loads.
+setups and register themselves with each editor bundle already loaded. Standalone script users can retrieve a translation with `AltEditorLiteStandalone.getLocale(localeName)`.
 
 Changing an active editor's language in place is not supported. Destroy and
 recreate the editor and its Host adapter with the selected language. The backing

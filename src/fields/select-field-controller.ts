@@ -61,7 +61,14 @@ export function createSelectFieldController<
     }
   };
   const preventReadOnlyKeyboardInteraction = (event: KeyboardEvent): void => {
-    if (isReadOnly && event.key !== 'Tab') {
+    if (
+      isReadOnly &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      (event.key.length === 1 ||
+        /^(Arrow(Down|Up|Left|Right)|Home|End|Page(Down|Up)|Enter|F4)$/u.test(event.key))
+    ) {
       event.preventDefault();
     }
   };

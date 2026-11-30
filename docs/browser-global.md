@@ -144,15 +144,15 @@ imports, registers, or requires DataTables. See [Standalone
 usage](standalone.md) for the Host and record ownership contract.
 
 The standalone global exposes `AltEditorLite`, `StandaloneHost`,
-`AltEditorLiteError`, `EditorConfigurationError`, and `EditorTargetUnavailableError`.
-It does not include the main global's language registry or custom field helper;
-use the ESM entry for the complete neutral API.
+`AltEditorLiteError`, `EditorConfigurationError`, `EditorTargetUnavailableError`, `registerLocale`, and `getLocale`.
+Load a language bundle after the standalone script, then pass the result of
+`AltEditorLiteStandalone.getLocale('ja')` as the editor's `language` option.
 
 Retain the package's `LICENSE` file when redistributing self-hosted assets.
 
 ## Languages
 
-Included language registration bundles must load after the main browser bundle:
+Load the language registration script after the editor bundle:
 
 <!-- prettier-ignore -->
 ```html
@@ -177,7 +177,7 @@ const language = await AltEditorLite.loadEditorLanguage('./languages/fr-FR.json'
 ```
 
 Evaluating the main bundle before DataTables throws a load-order error. Evaluating
-an included language registration bundle before the main bundle also throws.
+an included language registration bundle before either editor bundle also throws.
 These diagnostics prevent silent partial initialization.
 
 The repository demonstration uses the same Browser Global API with built

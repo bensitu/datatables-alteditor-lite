@@ -2,6 +2,7 @@ import {
   AltEditorLiteError,
   EditorConfigurationError,
   EditorDestroyedError,
+  isAltEditorLiteError,
 } from '../core/alt-editor-lite-error.js';
 import { freezeEditorValues } from '../core/freeze-editor-values.js';
 import { mergeAbortSignals } from '../core/merge-abort-signals.js';
@@ -136,7 +137,7 @@ export class BatchEditorFormController<TFormValues extends object> {
           },
           lifecycleSignal: this.lifecycleAbortController.signal,
           normalizeError: (error) =>
-            error instanceof AltEditorLiteError
+            isAltEditorLiteError(error)
               ? error
               : new AltEditorLiteError({
                   cause: error,
@@ -529,15 +530,14 @@ export class BatchEditorFormController<TFormValues extends object> {
         if (this.isDestroyed || signal.aborted || binding.revision !== revision) {
           return;
         }
-        const operationError =
-          error instanceof AltEditorLiteError
-            ? error
-            : new AltEditorLiteError({
-                cause: error,
-                code: 'FIELD_CHANGE',
-                message: this.language.errors.generic,
-                retryable: true,
-              });
+        const operationError = isAltEditorLiteError(error)
+          ? error
+          : new AltEditorLiteError({
+              cause: error,
+              code: 'FIELD_CHANGE',
+              message: this.language.errors.generic,
+              retryable: true,
+            });
         let hasKnownFieldError = false;
         for (const [fieldName, message] of Object.entries(
           operationError.fieldErrors ?? {},

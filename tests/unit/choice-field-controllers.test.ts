@@ -324,6 +324,13 @@ describe('select field controller', () => {
       key: 'Tab',
     });
     selectElement.dispatchEvent(tabEvent);
+    for (const shortcut of [{ key: 'Escape' }, { key: 'c', ctrlKey: true }]) {
+      expect(
+        selectElement.dispatchEvent(
+          new KeyboardEvent('keydown', { ...shortcut, cancelable: true }),
+        ),
+      ).toBe(true);
+    }
     selectElement.value = 'option-1';
     selectElement.dispatchEvent(new Event('change', { bubbles: true }));
 

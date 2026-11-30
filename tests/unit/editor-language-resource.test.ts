@@ -16,6 +16,9 @@ describe('external editor language resources', () => {
     expect(() => resolveLanguage({ actions: { create: 42 } } as never)).toThrow(
       'Editor language overrides must be non-empty strings.',
     );
+    expect(() => resolveLanguage({ actions: null } as never)).toThrow(
+      'Editor language sections must be objects.',
+    );
     expect(() => resolveLanguage({ locale: 'invalid_locale' })).toThrow(
       'Editor language locale must be a valid BCP 47 identifier.',
     );

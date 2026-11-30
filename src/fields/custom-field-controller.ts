@@ -1,4 +1,5 @@
 import { EditorConfigurationError } from '../core/alt-editor-lite-error.js';
+import { assertSynchronous } from '../core/complete-row-result.js';
 import { runCleanupSteps } from '../core/run-cleanup-steps.js';
 import { settleWithAbort } from '../core/settle-with-abort.js';
 
@@ -103,6 +104,7 @@ export function createCustomFieldController<TFormValues extends object>(
   let shell: FieldControllerShell | undefined;
 
   try {
+    assertSynchronous(adapter, `Custom field "${config.name}" createController`);
     assertAdapter(adapter, config.name);
     const { control } = adapter;
     const initializedShell = createFieldControllerShell({

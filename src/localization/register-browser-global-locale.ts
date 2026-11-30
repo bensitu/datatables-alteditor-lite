@@ -11,24 +11,27 @@ interface AltEditorLiteBrowserGlobal {
 
 interface LocaleBrowserScope {
   readonly AltEditorLite?: AltEditorLiteBrowserGlobal;
+  readonly AltEditorLiteStandalone?: AltEditorLiteBrowserGlobal;
 }
 
 /**
- * Registers one locale against the already-loaded main browser bundle.
+ * Registers one locale with each loaded browser bundle.
  *
  * @param language - Complete translated language.
- * @throws Error when the main browser bundle has not been loaded first.
+ * @throws Error when no editor browser bundle has been loaded.
  */
 export function registerBrowserGlobalLocale(
   language: Readonly<AltEditorLiteLanguage>,
 ): void {
   const browserScope = globalThis as LocaleBrowserScope;
-  const registerLocale = browserScope.AltEditorLite?.registerLocale;
-  if (registerLocale === undefined) {
+  const main = browserScope.AltEditorLite?.registerLocale;
+  const standalone = browserScope.AltEditorLiteStandalone?.registerLocale;
+  if (main === undefined && standalone === undefined) {
     throw new Error(
       'The AltEditorLite browser bundle must be loaded before a language bundle.',
     );
   }
 
-  registerLocale(language);
+  main?.(language);
+  standalone?.(language);
 }

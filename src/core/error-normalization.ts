@@ -1,4 +1,4 @@
-import { AltEditorLiteError } from './alt-editor-lite-error.js';
+import { AltEditorLiteError, isAltEditorLiteError } from './alt-editor-lite-error.js';
 
 import type { AltEditorLiteLanguage } from './alt-editor-lite-language.js';
 
@@ -10,14 +10,6 @@ export function normalizeRejectedReason(error: unknown): Error {
   return error instanceof Error
     ? error
     : new Error('The operation failed.', { cause: error });
-}
-
-function isAltEditorLiteError(error: unknown): error is AltEditorLiteError {
-  try {
-    return error instanceof AltEditorLiteError;
-  } catch {
-    return false;
-  }
 }
 
 /**

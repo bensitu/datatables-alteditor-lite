@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AltEditorLiteError } from '../../src/core/alt-editor-lite-error.js';
 import { ENGLISH_LANGUAGE } from '../../src/core/alt-editor-lite-language.js';
@@ -20,6 +20,14 @@ describe('operation error normalization', () => {
       retryable: true,
     });
 
+    expect(normalizeOperationError(error, activeSignal(), ENGLISH_LANGUAGE)).toBe(error);
+  });
+
+  it('preserves an editor error created by another loaded copy', async () => {
+    vi.resetModules();
+    const other = await import('../../src/core/alt-editor-lite-error.js');
+    const error = new other.AltEditorLiteError({ message: 'Please select a record.' });
+    expect(error).not.toBeInstanceOf(AltEditorLiteError);
     expect(normalizeOperationError(error, activeSignal(), ENGLISH_LANGUAGE)).toBe(error);
   });
 

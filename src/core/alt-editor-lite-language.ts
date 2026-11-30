@@ -118,11 +118,14 @@ export const ENGLISH_LANGUAGE: Readonly<AltEditorLiteLanguage> = englishLanguage
 
 function mergeDefinedLanguageText<TSection extends Readonly<Record<string, string>>>(
   fallback: TSection,
-  overrides: Readonly<Partial<TSection>> | undefined,
+  overrides: unknown,
 ): TSection {
   const merged = { ...fallback };
 
   if (overrides !== undefined) {
+    if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
+      throw new EditorConfigurationError('Editor language sections must be objects.');
+    }
     const runtimeOverrides = overrides as Readonly<Record<string, unknown>>;
     for (const key of Object.keys(fallback) as (keyof TSection)[]) {
       const value = runtimeOverrides[String(key)];

@@ -3,11 +3,11 @@ import { gzipSync } from 'node:zlib';
 
 const distributables = [
   {
-    maximumBytes: 61_000,
+    maximumBytes: 62_100,
     path: 'dist/umd/alt-editor-lite.min.js',
   },
   {
-    maximumBytes: 42_000,
+    maximumBytes: 42_900,
     path: 'dist/umd/alt-editor-lite-standalone.min.js',
   },
   {
