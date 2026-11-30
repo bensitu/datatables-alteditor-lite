@@ -3,6 +3,7 @@ import { lookupPathSegments } from '../object-path/get-path-value.js';
 
 import { resolveFieldValueComparator } from './field-value-comparator.js';
 import { hasOwn } from './has-own.js';
+import { createReadonlyRowView, isPlainRecord } from './readonly-row-view.js';
 
 import type { FieldConfig } from '../contracts/field-config.js';
 import type { HostRowCollectionCapability } from '../host/editor-host.js';
@@ -73,23 +74,27 @@ export class LocalUniquenessValidator<
       return fieldErrors;
     }
 
-    const rows = candidates.every(
+    const canCompareScalars = candidates.every(
       ([field, value]) =>
-        field.pathSegments.length === 1 &&
         field.isEqual === Object.is &&
         (value === null || (typeof value !== 'object' && typeof value !== 'function')),
-    )
-      ? this.collection[READ_LOADED_ROWS]?.(exclusion)
-      : undefined;
+    );
+    const rows = this.collection[READ_LOADED_ROWS]?.(exclusion);
 
     let remaining = candidates.length;
     for (const row of rows ?? this.readSnapshots(exclusion)) {
+      const snapshot =
+        rows === undefined
+          ? row
+          : canCompareScalars
+            ? undefined
+            : createReadonlyRowView(row);
       for (const [candidate, value] of candidates) {
         if (hasOwn(fieldErrors, candidate.name)) continue;
         const existing =
-          rows === undefined
-            ? lookupPathSegments(row, candidate.pathSegments).value
-            : readOwnRowValue(row, candidate.name);
+          snapshot === undefined
+            ? readScalarPath(row, candidate.pathSegments)
+            : lookupPathSegments(snapshot, candidate.pathSegments).value;
         if (candidate.isEqual(existing, value)) {
           fieldErrors[candidate.name] = this.language.validation.unique;
           remaining -= 1;
@@ -110,9 +115,21 @@ export class LocalUniquenessValidator<
   }
 }
 
-function readOwnRowValue(row: object, name: string): unknown {
-  return Object.getOwnPropertyDescriptor(row, name)?.enumerable === true ||
-    (name === 'length' && Array.isArray(row))
-    ? Reflect.get(row, name)
-    : undefined;
+function readScalarPath(row: object, path: readonly string[]): unknown {
+  let value: unknown = row;
+  let isDetached = true;
+  for (const key of path) {
+    if (typeof value !== 'object' || value === null) return undefined;
+    const property = Object.getOwnPropertyDescriptor(value, key);
+    if (
+      property === undefined ||
+      (isDetached &&
+        property.enumerable !== true &&
+        !(key === 'length' && Array.isArray(value)))
+    )
+      return undefined;
+    value = Reflect.get(value, key);
+    isDetached = isDetached && (Array.isArray(value) || isPlainRecord(value));
+  }
+  return value;
 }

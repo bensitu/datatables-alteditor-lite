@@ -90,6 +90,30 @@ describe('file field controller', () => {
     }
   });
 
+  it('leaves a selected file unread when an unrelated text field changes', () => {
+    const form = buildEditorForm<{ attachment: string; name: string }>(
+      [
+        { name: 'name', label: 'Name', type: 'text' },
+        { name: 'attachment', label: 'Attachment', type: 'file', encoding: 'data-url' },
+      ],
+      'employee',
+      ENGLISH_LANGUAGE,
+    );
+    const reader = vi.spyOn(FileReader.prototype, 'readAsDataURL');
+    try {
+      const input = form.element.querySelector<HTMLInputElement>('input[type=file]');
+      const text = form.getField('name')?.element.querySelector('input');
+      if (input === null || text == null)
+        throw new Error('Expected file and text inputs.');
+      setSelectedFiles(input, [new File(['sample'], 'sample.txt')]);
+      text.dispatchEvent(new Event('input'));
+      expect(reader).not.toHaveBeenCalled();
+    } finally {
+      reader.mockRestore();
+      form.destroy();
+    }
+  });
+
   it('collects single and multiple File values with native properties', async () => {
     const singleController = createController({
       accept: '.txt',

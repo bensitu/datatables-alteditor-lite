@@ -208,7 +208,15 @@ export class EditorFormController<
           `${instanceId}-field-${String(fieldIndex)}`,
           language,
           () => {
-            this.notifyFieldChange(config.name);
+            this.recordMutation(config.name);
+            const hasDependency = dependencies?.[config.name] !== undefined;
+            if (config.onChange !== undefined || hasDependency) {
+              this.notifyFieldChange(
+                config.name,
+                hasDependency,
+                config.onChange !== undefined,
+              );
+            }
           },
           undefined,
           this.lifecycleAbortController.signal,
@@ -690,9 +698,12 @@ export class EditorFormController<
     }
   }
 
-  private notifyFieldChange(fieldName: string): void {
-    this.recordMutation(fieldName);
-    const task = this.runFieldChange(fieldName);
+  private notifyFieldChange(
+    fieldName: string,
+    hasDependency: boolean,
+    hasCallback: boolean,
+  ): void {
+    const task = this.runFieldChange(fieldName, hasDependency, hasCallback);
     this.activeChangeTasks.set(fieldName, task);
     void task.finally(() => {
       if (this.activeChangeTasks.get(fieldName) === task) {
@@ -701,7 +712,11 @@ export class EditorFormController<
     });
   }
 
-  private async runFieldChange(fieldName: string): Promise<void> {
+  private async runFieldChange(
+    fieldName: string,
+    hasDependency: boolean,
+    hasCallback: boolean,
+  ): Promise<void> {
     if (this.isDestroyed) {
       return;
     }
@@ -724,12 +739,13 @@ export class EditorFormController<
         await collectFormValues(this.controllers, signal),
       );
       let callbackValues = dependencyValues;
-      if (this.dependencyController !== undefined) {
+      if (hasDependency && this.dependencyController !== undefined) {
         await this.dependencyController.handleUserChange(
           fieldName,
           dependencyValues,
           signal,
         );
+        if (!hasCallback) return;
         signal.throwIfAborted();
         callbackValues = await collectFormValues(this.controllers, signal);
       }

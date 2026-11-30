@@ -3,6 +3,7 @@ import {
   EditorDestroyedError,
 } from '../core/alt-editor-lite-error.js';
 import { isPromiseLike } from '../core/complete-row-result.js';
+import { READ_LOADED_ROWS } from '../core/local-uniqueness-validator.js';
 import { mergeAbortSignals } from '../core/merge-abort-signals.js';
 import { createReadonlyRowView } from '../core/readonly-row-view.js';
 import { settleWithAbort } from '../core/settle-with-abort.js';
@@ -89,6 +90,13 @@ export class StandaloneHost<TRow extends object, TTarget>
               options.applyUpdates?.(updates, { ...context, signal }),
             );
           };
+  }
+
+  public *[READ_LOADED_ROWS](exclusion?: Readonly<{ target: TTarget }>): Iterable<TRow> {
+    this.#assertActive();
+    for (const { row, target } of this.options.records?.() ?? []) {
+      if (exclusion === undefined || !Object.is(target, exclusion.target)) yield row;
+    }
   }
 
   public read(

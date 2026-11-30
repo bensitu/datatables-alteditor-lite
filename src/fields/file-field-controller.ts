@@ -201,6 +201,7 @@ function createSingleDataUrlController<TFormValues extends object>(
   budgetMessages: Readonly<FileBudgetMessages>,
   onUserChange: () => void,
 ): ManagedFieldController<TFormValues> {
+  const cache = new WeakMap<File, string>();
   return createTypedFileController(
     config,
     fieldId,
@@ -210,7 +211,7 @@ function createSingleDataUrlController<TFormValues extends object>(
     onUserChange,
     async (files, signal) => {
       const file = files[0];
-      return file === undefined ? null : await readFileAsDataUrl(file, signal);
+      return file === undefined ? null : await readFileAsDataUrl(file, signal, cache);
     },
   );
 }
@@ -245,6 +246,7 @@ function createMultipleDataUrlController<TFormValues extends object>(
   budgetMessages: Readonly<FileBudgetMessages>,
   onUserChange: () => void,
 ): ManagedFieldController<TFormValues> {
+  const cache = new WeakMap<File, string>();
   return createTypedFileController(
     config,
     fieldId,
@@ -252,7 +254,7 @@ function createMultipleDataUrlController<TFormValues extends object>(
     requiredMessage,
     budgetMessages,
     onUserChange,
-    async (files, signal) => await readFilesAsDataUrls(files, signal),
+    async (files, signal) => await readFilesAsDataUrls(files, signal, cache),
   );
 }
 

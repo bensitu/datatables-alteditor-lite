@@ -123,7 +123,9 @@ export class AgGridHost<TRow extends object>
     });
   }
 
-  public [READ_LOADED_ROWS](exclusion?: Readonly<{ target: string }>): Iterable<TRow> {
+  public override [READ_LOADED_ROWS](
+    exclusion?: Readonly<{ target: string }>,
+  ): Iterable<TRow> {
     this.#assertActive();
     return this.#records.loadedRows(exclusion?.target);
   }

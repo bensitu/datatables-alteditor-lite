@@ -35,5 +35,9 @@ export function resolveUniqueRowIndexById<TRow extends object>(
   table: Api<TRow>,
   rowId: string,
 ): number | undefined {
-  return createUniqueRowIndexById(table).get(rowId);
+  const rows = table.rows();
+  const ids = rows.ids().toArray();
+  const position = ids.indexOf(rowId);
+  if (position < 0 || ids.includes(rowId, position + 1)) return undefined;
+  return rows.indexes().toArray()[position];
 }

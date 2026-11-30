@@ -5,10 +5,17 @@
  * @param signal - Signal aborted by stale work or editor destruction.
  * @returns File contents represented as a data URL.
  */
-export function readFileAsDataUrl(file: File, signal: AbortSignal): Promise<string> {
+export function readFileAsDataUrl(
+  file: File,
+  signal: AbortSignal,
+  cache?: WeakMap<File, string>,
+): Promise<string> {
   if (signal.aborted) {
     return Promise.reject(new DOMException('The file read was aborted.', 'AbortError'));
   }
+
+  const cached = cache?.get(file);
+  if (cached !== undefined) return Promise.resolve(cached);
 
   return new Promise<string>((resolve, reject) => {
     const fileReader = new FileReader();
@@ -48,6 +55,7 @@ export function readFileAsDataUrl(file: File, signal: AbortSignal): Promise<stri
       removeListeners();
 
       if (typeof result === 'string') {
+        cache?.set(file, result);
         resolve(result);
       } else {
         reject(
@@ -88,10 +96,11 @@ export function readFileAsDataUrl(file: File, signal: AbortSignal): Promise<stri
 export async function readFilesAsDataUrls(
   files: readonly File[],
   signal: AbortSignal,
+  cache: WeakMap<File, string>,
 ): Promise<readonly string[]> {
   const dataUrls: string[] = [];
   for (const file of files) {
-    dataUrls.push(await readFileAsDataUrl(file, signal));
+    dataUrls.push(await readFileAsDataUrl(file, signal, cache));
   }
   return dataUrls;
 }
