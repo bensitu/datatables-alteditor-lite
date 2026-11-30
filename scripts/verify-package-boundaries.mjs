@@ -253,9 +253,11 @@ try {
     ],
   ]) {
     const directory = join(temporaryRoot, entry);
-    await installConsumer(directory, packagePath, [
-      lock.packages[`node_modules/${peer}`].resolved,
-    ]);
+    const resolved = lock.packages?.[`node_modules/${peer}`]?.resolved;
+    if (typeof resolved !== 'string' || resolved.length === 0) {
+      throw new Error(`package-lock.json must specify a resolved package for ${peer}.`);
+    }
+    await installConsumer(directory, packagePath, [resolved]);
     await assertMissing(
       join(directory, 'node_modules', excluded),
       `The ${entry} consumer unexpectedly installed ${excluded}.`,

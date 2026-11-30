@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  attestations: read
   id-token: write
 
 concurrency:
@@ -31,6 +32,7 @@ jobs:
   publish:
     name: Publish release artifact
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: npm
     env:
       EXPECTED_PACKAGE_NAME: datatables-alteditor-lite
@@ -129,8 +131,16 @@ jobs:
 
           (
             cd "${ARTIFACT_DIRECTORY}"
-            sha256sum -c "$(basename "${PACKAGE_CHECKSUMS[0]}")"
+            sha256sum -- "$(basename "${PACKAGE_TARBALLS[0]}")" | cmp -- - "$(basename "${PACKAGE_CHECKSUMS[0]}")"
           )
+          TAG_COMMIT="$(gh api "repos/${GH_REPO}/commits/refs%2Ftags%2F${TAG_NAME}" --jq .sha)"
+          gh attestation verify "${PACKAGE_TARBALLS[0]}" \
+            --repo "${GH_REPO}" \
+            --predicate-type https://slsa.dev/provenance/v1 \
+            --signer-workflow "${GH_REPO}/.github/workflows/draft-release.yml" \
+            --source-ref "${GITHUB_REF}" \
+            --source-digest "${TAG_COMMIT}" \
+            --deny-self-hosted-runners
           echo "PACKAGE_TARBALL=${PACKAGE_TARBALLS[0]}" >> "${GITHUB_ENV}"
 
       - name: Validate release artifact metadata

@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: write
+  attestations: write
+  id-token: write
 
 env:
   EXPECTED_PACKAGE_NAME: datatables-alteditor-lite
@@ -25,6 +27,7 @@ jobs:
   draft-release:
     name: Create tag and draft release
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +120,11 @@ jobs:
             echo "PACKAGE_TARBALL=${PACKAGE_TARBALL}"
             echo "PACKAGE_CHECKSUM=${PACKAGE_CHECKSUM}"
           } >> "${GITHUB_ENV}"
+
+      - name: Attest the release package
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.PACKAGE_TARBALL }}
 
       - name: Extract changelog notes
         shell: bash

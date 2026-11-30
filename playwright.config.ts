@@ -11,7 +11,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run demo',
-    reuseExistingServer: true,
+    reuseExistingServer: process.env['CI'] === undefined,
     timeout: 30_000,
     url: 'http://127.0.0.1:4173/examples/demo/',
   },
