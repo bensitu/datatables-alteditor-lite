@@ -256,9 +256,9 @@ function createEmployeeTable(selector, additionalOptions = {}) {
       url: './data/employees.json',
     },
     columns: [
-      { data: 'name', name: 'name' },
-      { data: 'email', name: 'email' },
-      { data: 'age', name: 'age' },
+      { data: 'name', name: 'name', render: DataTable.render.text() },
+      { data: 'email', name: 'email', render: DataTable.render.text() },
+      { data: 'age', name: 'age', render: DataTable.render.text() },
       {
         data: 'salary',
         name: 'salary',
@@ -277,7 +277,7 @@ function createEmployeeTable(selector, additionalOptions = {}) {
           );
         },
       },
-      { data: 'role', name: 'role' },
+      { data: 'role', name: 'role', render: DataTable.render.text() },
       {
         data: 'officeId',
         name: 'officeId',
@@ -292,7 +292,7 @@ function createEmployeeTable(selector, additionalOptions = {}) {
           return isActive ? 'Yes' : 'No';
         },
       },
-      { data: 'startDate', name: 'startDate' },
+      { data: 'startDate', name: 'startDate', render: DataTable.render.text() },
     ],
     layout: {
       topStart: {

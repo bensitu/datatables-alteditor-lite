@@ -9,6 +9,7 @@ export interface EditTransaction<TRow extends object, TFormValues extends object
   readonly original: Readonly<TRow>;
   readonly values: Readonly<EditorValues<TFormValues>>;
   readonly collectedFieldValues: ReadonlyMap<string, unknown>;
+  /** Includes all submitted dialog fields or the single active inline field. */
   readonly changedFields: readonly FieldPath<TFormValues>[];
   readonly target: Readonly<EditorOperationTarget>;
 }

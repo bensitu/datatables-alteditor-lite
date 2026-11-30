@@ -96,6 +96,11 @@ operation is `create`, `edit`, or `batchEdit`, and is evaluated once per opening
 Its result uses the same clone, ownership, and layout validation as a static
 source.
 
+Dialog and Inline `className` values accept whitespace-separated class names.
+Each name starts with an ASCII letter or underscore, optionally preceded by one
+hyphen. Subsequent characters may also include digits and hyphens. Use a class
+such as `employee-editor` to scope framework-specific styles. Omit leading and trailing whitespace.
+
 ### `editing.inline`
 
 | Property             | Default             | Description                                                                 |

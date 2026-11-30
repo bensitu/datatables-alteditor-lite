@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Standalone browser scripts can load the bundled translations and select them
+  with `AltEditorLiteStandalone.getLocale()`.
 - Error hooks and DOM error events expose `persistenceOutcome` so applications
   can reconcile writes when a service response is lost.
 - Added an optional `/ag-grid` ESM entry for AG Grid Community 36.3 and later
@@ -22,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Avoid reading unrelated form values while typing and reuse completed file
+  encodings. Local uniqueness checks read scalar field paths directly.
+- Preserve browser shortcuts on read-only selects, distinguish voiced kana in
+  option searches, and retain transport details when a DataTables refresh fails.
 - Validate replacement records before applying them and match batch responses
   by stable row ID. Applications can supply a business ID and a record validator
   through `rowValidation`.

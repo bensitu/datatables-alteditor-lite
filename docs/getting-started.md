@@ -57,7 +57,7 @@ interface UserForm {
 }
 
 const table = new DataTable<UserRow>('#users', {
-  columns: [{ data: 'name' }, { data: 'officeId' }],
+  columns: [{ data: 'name', render: DataTable.render.text() }, { data: 'officeId' }],
   data: [],
   rowId: 'id',
 });
@@ -100,7 +100,7 @@ The `/datatables` entry registers against its imported DataTables runtime. The
 root entry is host-neutral and does not import or register DataTables.
 `registerAltEditorLite(DataTable)` remains available from `/datatables` for an
 application that deliberately supplies another compatible constructor; repeated
-registration is safe.
+registration is safe. When using editor buttons, import `datatables.net-buttons` before `/datatables`. If Buttons loads later, call `registerAltEditorLite(DataTable)` after loading Buttons and before constructing the table or toolbar.
 
 `TRow` is the complete DataTables row shape. `TFormValues` is the independent
 shape collected from configured fields. Persistence callbacks convert form values

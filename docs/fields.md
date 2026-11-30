@@ -16,6 +16,11 @@ recreates an edited nested branch as plain objects; applications that require a
 class instance in that branch should return the reconstructed row from an Update
 callback. Visible fields require a non-empty label.
 
+The root row snapshot contains the record's own enumerable data. Class prototype
+methods and object identity are not preserved by snapshots or rollback. Use a
+stable record ID for external references. For DataTables columns displaying
+user-entered strings, configure `DataTable.render.text()` as the column renderer.
+
 Map incompatible service keys at the application boundary and keep editor field
 paths simple:
 
@@ -463,7 +468,7 @@ With `encoding: 'data-url'`, AltEditorLite reads the selected content into brows
 memory. It therefore defaults to 5 MiB per file and at most five files for a
 multiple field. Set a positive `maxFileBytes` or `maxFileCount` to replace the
 corresponding default, or set it to `null` to disable that default explicitly.
-Budgets are checked before any data URL read.
+The defaults allow up to 25 MiB of original content per multiple field, or about 33 MiB of Base64 text. Both limits are checked before encoding.
 
 Browser validation and file filters are usability features; a server must
 independently validate content, size, and media type. Disabling or substantially

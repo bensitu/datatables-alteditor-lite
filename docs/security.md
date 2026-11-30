@@ -4,6 +4,11 @@ AltEditorLite treats configured labels, descriptions, option labels, validation
 messages, and operation messages as plain text. It has no raw HTML renderer and
 does not use `eval`, `new Function`, inline script generation, or `unsafe-eval`.
 
+DataTables renders column display values after the editor writes a row. Configure
+`render: DataTable.render.text()` on columns that display user-entered text.
+Keep the original value in the record and escape it at display time. Custom
+column renderers can also return a DOM node populated with `textContent`.
+
 Native field attributes use an allowlist. Event-handler attributes such as
 `onclick` are rejected. Field paths reject prototype-mutating segments, and the
 default Edit merge writes only declared safe paths into new plain nested objects.

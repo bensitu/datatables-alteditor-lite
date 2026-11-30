@@ -6,7 +6,7 @@ import { AltEditorLite } from 'datatables-alteditor-lite/datatables';
 import 'datatables-alteditor-lite/style.css';
 
 const table = new DataTable('#users', {
-  columns: [{ data: 'name' }],
+  columns: [{ data: 'name', render: DataTable.render.text() }],
   data: [],
   rowId: 'id',
 });
