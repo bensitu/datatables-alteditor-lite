@@ -18,9 +18,9 @@ engine requirement and the peer requirements of the complete toolchain.
 Keep the lockfile and demonstration CDN versions aligned with dependency changes;
 recompute integrity hashes from the exact CDN resources.
 
-The npm override pins minimatch to 11.0.4 to address the glob-pattern amplification
-advisory. The import lint plugin's default entry still imports the removed
-`makeRe` API, so the ESLint configuration loads only its three enabled rules
+The npm override pins minimatch to 11.0.8 to include fixes for the glob-matching
+security advisories. The import lint plugin's default entry still imports the
+removed `makeRe` API, so the ESLint configuration loads only its three enabled rules
 through exported rule paths. All configured import checks remain enabled. Review
 the override and rule imports together when upstream tools support minimatch 11.
 The loaded rules use the installed plugin version; loading individual rules does
