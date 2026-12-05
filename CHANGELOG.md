@@ -33,11 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   through `rowValidation`.
 - DataTables reports the write and restoration errors when a batch rollback
   is incomplete. Batch editing can resume after a successful data reload.
+- When upgrading from 0.10.1, give remote Edit and batch Edit operations a stable
+  record ID. Configure `rowValidation.getId` if the record has neither a host ID
+  nor an `id` property. Update responses must retain the original ID and return
+  a complete record.
 - Shared host checks cover asynchronous reads and complete row replacement.
   Package checks exercise neutral, AG Grid and DataTables consumers independently.
   Coverage includes editor orchestration, dialog presentation and the AG Grid host.
 - Updated Rolldown to 1.3.4, ESLint to 10.16.0, lint-staged to 17.6.3 and
   commitlint to 21.3.0.
+
+### Fixed
+
+- AG Grid reports both errors when a write and its restoration fail.
+- Local SearchSelect matches Turkish dotted and dotless I using the configured locale.
 
 ## [0.10.1] - 2026-11-27
 

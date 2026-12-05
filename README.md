@@ -136,7 +136,7 @@ interface UserForm {
 }
 
 const table = new DataTable<UserRow>('#users', {
-  columns: [{ data: 'name' }, { data: 'rank' }],
+  columns: [{ data: 'name', render: DataTable.render.text() }, { data: 'rank' }],
   data: [],
   rowId: 'id',
   select: { style: 'multi' },
