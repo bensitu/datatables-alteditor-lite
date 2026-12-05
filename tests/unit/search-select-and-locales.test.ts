@@ -111,6 +111,8 @@ describe('SearchSelect local filtering', () => {
 
   it('normalizes locale text without mutating source order', () => {
     expect(filterSearchOptions(entries, 'cafe', 'es', 0, false)).toEqual([entries[0]]);
+    const cities = [{ option: { label: 'İstanbul', value: 1 }, token: 'istanbul' }];
+    expect(filterSearchOptions(cities, 'istanbul', 'tr', 1, false)).toEqual(cities);
     expect(filterSearchOptions(entries, 'a', 'en', 2, false)).toEqual(entries);
     expect(entries.map(({ token }) => token)).toEqual([
       'option-0',

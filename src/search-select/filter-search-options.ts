@@ -29,16 +29,14 @@ function cacheLocaleValue<TValue>(
 }
 
 function normalizeSearchText(text: string, locale: string): string {
-  const compatibilityText = text
-    .normalize('NFKD')
-    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
-    .normalize('NFC');
-
+  const compatibilityText = text.normalize('NFKD');
+  let lowercase: string;
   try {
-    return compatibilityText.toLocaleLowerCase(locale);
+    lowercase = compatibilityText.toLocaleLowerCase(locale);
   } catch {
-    return compatibilityText.toLocaleLowerCase();
+    lowercase = compatibilityText.toLocaleLowerCase();
   }
+  return lowercase.replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
 }
 
 function createLabelCollator(locale: string): Intl.Collator {
