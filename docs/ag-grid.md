@@ -88,7 +88,9 @@ can be owned by one active editor. Lifecycle events are dispatched directly on
 The host checks all targets before a transaction and checks the returned node
 IDs. On a failed or partial application it attempts to restore the affected
 local records. During removal it restores only rows that the grid confirmed
-it removed, using their original positions and selection. If persistence
+it removed, using their original positions and selection. If the grid also
+declines restoration, the error's `AggregateError` cause contains both the
+original failure and the restoration failure. If persistence
 already succeeded, a view error can have
 `committed: true`. Reload the authoritative data before retrying a write.
 See [Operations](operations.md) for cancellation and error recovery.

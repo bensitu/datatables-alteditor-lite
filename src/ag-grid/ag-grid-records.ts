@@ -3,6 +3,7 @@ import {
   EditorConfigurationError,
   EditorTargetUnavailableError,
 } from '../core/alt-editor-lite-error.js';
+import { runCleanupSteps } from '../core/run-cleanup-steps.js';
 
 import type { HostBatchUpdate, HostRecordEntry } from '../host/editor-host.js';
 import type {
@@ -13,6 +14,21 @@ import type {
 } from './ag-grid-api.js';
 
 type RecordNode<TRow extends object> = GridRecordNode<TRow> & { id: string; data: TRow };
+
+function verifyTransaction<TRow extends object>(
+  nodes: GridRecordNode<TRow>[] | undefined,
+  ids: readonly string[],
+  appliedIds = new Set<string>(),
+): void {
+  for (const node of nodes ?? []) {
+    if (node.id !== undefined) appliedIds.add(node.id);
+  }
+  if (nodes?.length !== ids.length || !ids.every((id) => appliedIds.has(id))) {
+    throw new EditorTargetUnavailableError(
+      'The grid applied an incomplete record transaction.',
+    );
+  }
+}
 
 function isRecordNode<TRow extends object>(
   node: GridRecordNode<TRow>,
@@ -79,8 +95,9 @@ export class AgGridRecords<TRow extends object> {
       );
     }
     this.write('add', [row], [id], signal, () => {
-      if (this.api.getRowNode(id)?.data === row)
-        this.api.applyTransaction({ remove: [row] });
+      if (this.api.getRowNode(id)?.data === row) {
+        verifyTransaction(this.api.applyTransaction({ remove: [row] })?.remove, [id]);
+      }
     });
     return id;
   }
@@ -108,10 +125,18 @@ export class AgGridRecords<TRow extends object> {
       return row;
     });
     this.write('update', rows, ids, signal, () => {
-      const restore = originals
-        .filter(({ id }, index) => this.api.getRowNode(id)?.data === rows[index])
-        .map(({ data }) => data);
-      if (restore.length > 0) this.api.applyTransaction({ update: restore });
+      const restore = originals.filter(
+        ({ id }, index) => this.api.getRowNode(id)?.data === rows[index],
+      );
+      if (restore.length > 0) {
+        const result = this.api.applyTransaction({
+          update: restore.map(({ data }) => data),
+        });
+        verifyTransaction(
+          result?.update,
+          restore.map(({ id }) => id),
+        );
+      }
     });
   }
 
@@ -128,13 +153,16 @@ export class AgGridRecords<TRow extends object> {
       ids,
       signal,
       (appliedIds) => {
-        for (const { id, row, index, isSelected } of originals.sort(
-          (a, b) => a.index - b.index,
-        )) {
-          if (!appliedIds.has(id) || this.api.getRowNode(id) !== undefined) continue;
-          const result = this.api.applyTransaction({ add: [row], addIndex: index });
-          if (isSelected) result?.add[0]?.setSelected(true);
-        }
+        runCleanupSteps(
+          originals
+            .sort((a, b) => a.index - b.index)
+            .map(({ id, row, index, isSelected }) => () => {
+              if (!appliedIds.has(id) || this.api.getRowNode(id) !== undefined) return;
+              const result = this.api.applyTransaction({ add: [row], addIndex: index });
+              verifyTransaction(result?.add, [id]);
+              if (isSelected) result?.add[0]?.setSelected(true);
+            }),
+        );
       },
     );
   }
@@ -163,14 +191,7 @@ export class AgGridRecords<TRow extends object> {
     const appliedIds = new Set<string>();
     try {
       const nodes = this.api.applyTransaction({ [kind]: rows })?.[kind];
-      for (const node of nodes ?? []) {
-        if (node.id !== undefined) appliedIds.add(node.id);
-      }
-      if (nodes?.length !== ids.length || !ids.every((id) => appliedIds.has(id))) {
-        throw new EditorTargetUnavailableError(
-          'The grid applied an incomplete record transaction.',
-        );
-      }
+      verifyTransaction(nodes, ids, appliedIds);
     } catch (cause: unknown) {
       try {
         restore(appliedIds);

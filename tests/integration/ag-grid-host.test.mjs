@@ -64,6 +64,24 @@ it('resolves every ID before updating and restores an incomplete grid transactio
   expect(host.read('row-b').name).toBe('Updated');
 });
 
+it('reports both failures when the grid accepts only part of an update and declines restoration', async () => {
+  const { api, host } = createFixture();
+  const apply = api.applyTransaction.bind(api);
+  vi.spyOn(api, 'applyTransaction')
+    .mockImplementationOnce(({ update }) => apply({ update: update.slice(0, 1) }))
+    .mockReturnValueOnce(null);
+  const updates = ['row-a', 'row-b'].map((id) => ({
+    target: id,
+    row: { id, name: 'Updated', rank: 3 },
+  }));
+  await expect(host.applyUpdates(updates, context)).rejects.toMatchObject({
+    code: 'GRID_TRANSACTION',
+    cause: expect.any(AggregateError),
+  });
+  expect(host.read('row-a').name).toBe('Updated');
+  expect(host.read('row-b').name).toBe('Beta');
+});
+
 it('restores only the removals reported by an incomplete grid transaction', async () => {
   const { api, host } = createFixture();
   api.setGridOption('rowSelection', { mode: 'multiRow' });
