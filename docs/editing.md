@@ -188,7 +188,7 @@ Mapping uses this fixed order:
 ```ts
 const table = new DataTable<UserRow>('#users', {
   columns: [
-    { data: 'profile.name', name: 'displayName' },
+    { data: 'profile.name', name: 'displayName', render: DataTable.render.text() },
     { data: 'rank', name: 'rank' },
     { data: null, name: 'actions' },
   ],

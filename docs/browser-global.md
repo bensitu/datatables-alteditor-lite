@@ -46,7 +46,10 @@ from jsDelivr:
     <script src="https://cdn.jsdelivr.net/npm/datatables-alteditor-lite/dist/umd/alt-editor-lite.min.js"></script>
     <script>
       const table = new DataTable('#users', {
-        columns: [{ data: 'name' }, { data: 'email' }],
+        columns: [
+          { data: 'name', render: DataTable.render.text() },
+          { data: 'email', render: DataTable.render.text() },
+        ],
         data: [],
         rowId: 'id',
       });

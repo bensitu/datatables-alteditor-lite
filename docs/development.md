@@ -19,14 +19,10 @@ Keep the lockfile and demonstration CDN versions aligned with dependency changes
 recompute integrity hashes from the exact CDN resources.
 
 The npm override pins minimatch to 11.0.10 to include fixes for the glob-matching
-security advisories. The import lint plugin's default entry still imports the
-removed `makeRe` API, so the ESLint configuration loads only its three enabled rules
-through exported rule paths. All configured import checks remain enabled. Review
-the override and rule imports together when upstream tools support minimatch 11.
-The loaded rules use the installed plugin version; loading individual rules does
-not pin separate implementations. Restoring the complete plugin import requires
-its entry point and every eagerly imported rule to support the pinned minimatch
-version.
+security advisories. The ESLint configuration loads its three enabled import
+checks through exported rule paths from the installed `eslint-plugin-import-x`
+version. When updating the plugin or override, run `npm run lint` to verify the
+configured rules together.
 
 ### DataTables compatibility
 
@@ -61,12 +57,12 @@ reuse downloaded versioned resources and retry interrupted transfers up to twice
 without altering their contents. Recompute page integrity hashes whenever CDN
 versions change. Public peer ranges remain unchanged.
 
-DataTables record enumeration creates one detached snapshot for each visited row
-and reuses it for the row value and record target. Local uniqueness checks stop
-once all supplied unique values have duplicates. Row values are read during
-iteration rather than cached across draws, so external row replacements remain
-visible. Redraw cleanup counts only retained row identifiers, but still scans all
-loaded identifiers to detect duplicates reliably.
+DataTables record enumeration reuses each detached snapshot for the row value
+and record target. Local uniqueness checks can read scalar field paths directly
+from loaded rows and stop once all candidate values have duplicates. Custom
+comparisons use detached row views. Checks read the current rows, so external
+row replacements remain visible. Redraw cleanup scans all loaded identifiers
+to detect duplicates among retained row identifiers.
 
 ## Internal responsibilities
 
