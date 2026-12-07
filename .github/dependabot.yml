@@ -26,6 +26,7 @@ updates:
         versions:
           - '1.65.0'
           - '1.65.1'
+          - '1.65.2'
       # TypeScript 7 is outside the current typescript-eslint peer range.
       - dependency-name: 'typescript'
         versions:
