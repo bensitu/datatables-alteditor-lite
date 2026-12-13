@@ -129,7 +129,7 @@
     "@types/jquery": "4.0.1",
     "@types/node": "^22.20.5",
     "@vitest/coverage-v8": "5.1.2",
-    "ag-grid-community": "36.3.0",
+    "ag-grid-community": "37.0.0",
     "datatables.net": "^3.0.4",
     "datatables.net-autofill": "^3.0.1",
     "datatables.net-buttons": "^4.0.3",
