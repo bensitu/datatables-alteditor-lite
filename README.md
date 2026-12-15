@@ -55,7 +55,7 @@ dependency.
 | Data view                                  | Package entry                   | Editing                                                                |
 | ------------------------------------------ | ------------------------------- | ---------------------------------------------------------------------- |
 | DataTables 3                               | `/datatables`                   | Dialog CRUD, batch and inline editing with DataTables selectors        |
-| AG Grid Community (`>=36.3.0 <37`)         | `/ag-grid`                      | Client-side dialog CRUD and batch editing by business ID or selection  |
+| AG Grid Community (`>=36.3.0 <38`)         | `/ag-grid`                      | Client-side dialog CRUD and batch editing by business ID or selection  |
 | Bootstrap Table                            | `/standalone`                   | Reference implementation using `uniqueId` and complete row replacement |
 | Plotly Table or VTable ListTable           | `/standalone`                   | Reference implementations that edit source records and redraw the view |
 | Application-owned records or a custom Host | `/standalone` or the root entry | Dialog workflows with application-defined targets                      |
@@ -76,7 +76,7 @@ Install DataTables when using the DataTables integration:
 npm install datatables.net datatables-alteditor-lite
 ```
 
-For AG Grid, install `ag-grid-community@^36.3.0` alongside the editor and pass
+For AG Grid, install `ag-grid-community@^37.0.0` alongside the editor and pass
 the grid API to `new AgGridHost(api)`. Both table runtimes are optional peers.
 See [AG Grid Community](docs/ag-grid.md) for a complete setup.
 

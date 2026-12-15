@@ -100,7 +100,7 @@
     "check": "npm run format:check && npm run lint && npm run lint:styles && npm run test:coverage && npm run build && npm run check:size && npm run verify:package && npm run test:types && npm run test:e2e"
   },
   "peerDependencies": {
-    "ag-grid-community": ">=36.3.0 <37",
+    "ag-grid-community": ">=36.3.0 <38",
     "datatables.net": ">=3.0.0 <4",
     "datatables.net-buttons": ">=4.0.0 <5",
     "datatables.net-select": ">=4.0.0 <5"
