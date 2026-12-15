@@ -4,8 +4,11 @@ Use the `/ag-grid` ESM entry to edit ordinary records in AG Grid Community's
 Client-Side Row Model. It supports dialog Create, Edit, multi-record Edit,
 Remove and Refresh. The application supplies the grid and its modules.
 
+The adapter supports AG Grid Community 36.3 through 37.x. AG Grid 37 requires
+TypeScript 5.9.3 or later for TypeScript projects.
+
 ```bash
-npm install datatables-alteditor-lite ag-grid-community@^36.3.0
+npm install datatables-alteditor-lite ag-grid-community@^37.0.0
 ```
 
 ## Create an editor
