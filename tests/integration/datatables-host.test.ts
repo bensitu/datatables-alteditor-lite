@@ -119,6 +119,8 @@ describe('DataTablesHost', () => {
         code: 'DRAW_TIMEOUT',
       });
       nested.api.draw(false);
+      // Let the fake clock flush DataTables' deferred child-row state save.
+      api.row('#row-a').child.remove();
       await vi.advanceTimersByTimeAsync(1250);
       await rejection;
       expect(vi.getTimerCount()).toBe(0);
