@@ -71,7 +71,7 @@ describe('safe object paths', () => {
         name: 'After',
       },
     });
-    expect(Object.getPrototypeOf(values['profile'] as object)).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(values['profile'])).toBe(Object.prototype);
   });
 
   it('supports null-prototype intermediates but rejects other objects', () => {

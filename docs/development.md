@@ -9,9 +9,9 @@ tests.
 
 Git 2.32 or newer is required for the development commit hooks.
 
-Browser tests use Playwright 1.64.1. On Windows, the Firefox build supplied
-with 1.65.1 crashes while axe-core examines the custom-field dialog. Include
-this accessibility test when evaluating a newer browser build.
+Browser tests use Playwright 1.66.0. When upgrading Playwright, run the custom-field
+accessibility test in Firefox on Windows. The Firefox builds bundled with
+Playwright 1.65.x crashed while axe-core examined the dialog.
 
 Run `npm outdated` before updating dependencies. Check both the package's Node.js
 engine requirement and the peer requirements of the complete toolchain.
