@@ -159,8 +159,12 @@ Applications that want name-based lookup can register the result:
 
 ```js
 AltEditorLite.registerLocale(language);
-AltEditorLite.getLocale('fr-fr'); // canonical lookup
+AltEditorLite.getLocale(language.locale);
 ```
+
+The registry retains each locale for the lifetime of the loaded module.
+Registering the same canonical locale again replaces its entry. Use a bounded
+set of locale identifiers for application translations.
 
 Included Browser Global language bundles remain available for static script-tag
 setups and register themselves with each editor bundle already loaded. Standalone script users can retrieve a translation with `AltEditorLiteStandalone.getLocale(localeName)`.

@@ -65,6 +65,7 @@ contain a supported finite number. Reading a field is not validation: call its
 `validate()` method to distinguish an invalid input from an accepted empty value,
 and use native `required`, `min`, `max`, and `step` constraints as appropriate.
 Browsers may discard unsupported numeric text before the editor reads it.
+Validate input before saving values received by `onChange`.
 Integer inputs outside JavaScript's safe integer range fail validation. Use a
 text field for large identifiers or values that require arbitrary precision.
 
@@ -164,9 +165,9 @@ open. `getValue()` always returns `Promise<TValue>`. The controller also provide
 
 Programmatic `setValue()` uses the same representation rules as defaults.
 Invalid types, unavailable choice values, and unsupported file values throw
-`EditorConfigurationError`. Edit follows these rules except for [stored
-attachments](#files). Runtime setters change only the active rendered form and do not modify
-the original field configuration.
+`EditorConfigurationError`. Edit follows these rules except for
+[stored attachments](#files). Runtime setters change only the active rendered
+form and leave the original field configuration intact.
 Number assignments must be finite; `NaN` and either infinity are rejected without
 clearing the current valid input.
 
@@ -447,8 +448,24 @@ A matching seed, successful resolution, or clearing removes the feedback without
 emitting a user change. A resolver returning `undefined` is treated as an
 unavailable label.
 
-Applications that require centralized monitoring should record remote failures
-inside these application-owned callbacks before rethrowing them.
+Search and label lookup failures stay local to the field. They do not trigger
+`hooks.onError` or `alteditor-lite:error`. To monitor requests, capture the
+failure in `loadOptions` or `resolveOption` and rethrow it so the field can
+show its localized message. Skip cancelled requests and keep search terms and
+response bodies out of logs.
+
+```ts
+async function loadOptions(query: string, { signal }: { signal: AbortSignal }) {
+  try {
+    return await searchOffices(query, signal);
+  } catch (error) {
+    if (!signal.aborted) {
+      recordSearchFailure(error instanceof Error ? error.name : 'UnknownError');
+    }
+    throw error;
+  }
+}
+```
 
 Use at most 1,000 options for the best experience. The enforced and documented
 hard limit is 5,000 options in any configured or returned result. Remote loaders

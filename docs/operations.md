@@ -231,8 +231,9 @@ DataTables does not expose an `AbortSignal` parameter for `ajax.reload()`, so ab
 guarantee cancellation of that transport. `StandaloneHost` invokes its optional
 consumer-provided refresh callback. If both that callback and
 `operations.refresh` are absent, the Host rejects with `EditorConfigurationError`.
-The editor reports errors from a started refresh through `alteditor-lite:error`
-and the optional `onError` hook.
+Once refresh starts, the editor reports failures through `alteditor-lite:error`
+and the optional `hooks.onError` callback, then resolves the promise. Listen for
+`alteditor-lite:success` with `operation: 'refresh'` to confirm success.
 
 Configure `operations.refresh(context)` when network-level cancellation is
 required. The callback receives the owned signal, replaces the Host's default

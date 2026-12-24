@@ -53,7 +53,7 @@ identity understood by the Host. Only one active editor may own a Host's
 | `cancelInlineEdit()`            | `Promise<void>`                  | Cancels the active inline presentation.                                      |
 | `getInlineState()`              | `Readonly<InlineEditState>`      | Returns host-neutral inline lifecycle state.                                 |
 | `isInlineEditing()`             | `boolean`                        | Reports whether inline work is active.                                       |
-| `refresh()`                     | `Promise<void>`                  | Runs application refresh when configured, otherwise the Host fallback.       |
+| `refresh()`                     | `Promise<void>`                  | A started [refresh](operations.md#refresh) reports failures, then resolves.  |
 | `closeDialog()`                 | `Promise<void>`                  | Requests dismissal, cancels pending opening, or rejects while submitting.    |
 | `getField(name)`                | Typed field controller or `null` | Infers the value type from a rendered Dialog field's safe path.              |
 | `getState()`                    | `Readonly<EditorState>`          | Returns the current dialog and API lifecycle state.                          |
