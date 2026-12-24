@@ -94,6 +94,7 @@ describe('AltEditorLite asynchronous Host reads', () => {
     );
 
     await fixture.editor.openEditDialog('record-a');
+    expect(reads.map(({ target }) => target)).toEqual(['record-a']);
     fixture.editor.getField('name')?.setValue('Updated Alpha');
     document.querySelector<HTMLFormElement>('.alteditor-lite-form')?.requestSubmit();
 
@@ -104,10 +105,8 @@ describe('AltEditorLite asynchronous Host reads', () => {
       ).toBe('Updated Alpha from service');
     });
     expect(update).toHaveBeenCalledOnce();
-    expect(reads).toHaveLength(6);
     expect(reads.every(({ signal }) => signal instanceof AbortSignal)).toBe(true);
     expect(reads.map(({ target }) => target)).toEqual([
-      'record-a',
       'record-a',
       'record-a',
       'record-a',

@@ -664,10 +664,11 @@ export class DialogEditingController<
           this.arguments_.options.fields,
           this.arguments_.instanceId,
           this.arguments_.language,
-          (values) =>
+          (values, fieldName) =>
             this.arguments_.uniquenessValidator.validate(
               values,
               uniquenessTarget === undefined ? undefined : { target: uniquenessTarget },
+              fieldName,
             ),
           this.#resolveDialogTemplate(action),
           this.arguments_.options.dependencies,

@@ -99,6 +99,7 @@ export class DialogOpenCoordinator<
     describe: (originals: readonly Readonly<TRow>[]) => DialogOpenDetails<TRow>,
   ): Promise<readonly Readonly<TRow>[] | undefined> {
     const originals = await this.#readSnapshots(targets, request, errorContext);
+    if (this.arguments_.options.hooks?.beforeOpen === undefined) return originals;
     if (!(await this.runBeforeOpen(describe(originals), request))) {
       return undefined;
     }

@@ -880,7 +880,7 @@ export class EditorFormController<
     if (!customResult.valid) {
       return customResult;
     }
-    const uniqueMessage = this.validateUnique?.(values)[controller.name];
+    const uniqueMessage = this.validateUnique?.(values, controller.name)[controller.name];
     return uniqueMessage === undefined
       ? customResult
       : { message: uniqueMessage, valid: false };

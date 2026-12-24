@@ -5,8 +5,8 @@ export function createUniqueRowIndexById<TRow extends object>(
   table: Api<TRow>,
 ): ReadonlyMap<string, number> {
   const rows = table.rows();
-  const rowIndexes = rows.indexes().toArray();
-  const rowIds = rows.ids().toArray();
+  const rowIndexes = rows.indexes();
+  const rowIds = rows.ids();
   const rowIndexById = new Map<string, number>();
   const duplicateRowIds = new Set<string>();
 
@@ -36,8 +36,8 @@ export function resolveUniqueRowIndexById<TRow extends object>(
   rowId: string,
 ): number | undefined {
   const rows = table.rows();
-  const ids = rows.ids().toArray();
+  const ids = rows.ids();
   const position = ids.indexOf(rowId);
-  if (position < 0 || ids.includes(rowId, position + 1)) return undefined;
-  return rows.indexes().toArray()[position];
+  if (position < 0 || ids.lastIndexOf(rowId) !== position) return undefined;
+  return rows.indexes()[position];
 }

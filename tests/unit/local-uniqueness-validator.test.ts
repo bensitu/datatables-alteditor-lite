@@ -42,6 +42,9 @@ describe('LocalUniquenessValidator', () => {
       ],
       ENGLISH_LANGUAGE,
     );
+    expect(validator.validate({ name: 'Alpha', rank: 2 }, undefined, 'name')).toEqual({
+      name: ENGLISH_LANGUAGE.validation.unique,
+    });
     expect(validator.validate({ name: 'Alpha', rank: 1 })).toEqual({
       name: ENGLISH_LANGUAGE.validation.unique,
       rank: ENGLISH_LANGUAGE.validation.unique,

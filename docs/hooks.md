@@ -53,8 +53,9 @@ optional single-record properties.
 Return `false` to decline opening without publishing open or close. An asynchronous
 hook is cancellable through `context.signal`. For record operations, the hook
 receives detached snapshots captured immediately before invocation. After the
-hook resolves, the affected targets are read again; the refreshed snapshots
-populate Edit forms and provide the rows used by Remove submission.
+hook accepts the request, the editor reads the affected targets again. The
+refreshed snapshots populate Edit forms and provide the rows used by Remove
+submission. Without this hook, opening a dialog reads each target once.
 
 ## beforeSubmit
 

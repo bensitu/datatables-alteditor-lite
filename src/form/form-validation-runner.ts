@@ -15,6 +15,7 @@ import type { ManagedFieldController } from '../fields/managed-field-controller.
 /** Internal callback for Host-scoped local uniqueness checks. */
 export type LocalUniqueValidator<TFormValues extends object> = (
   values: Readonly<EditorValues<TFormValues>>,
+  fieldName?: string,
 ) => Readonly<Record<string, string>>;
 
 /** Form-level callback with its public operation context already bound. */

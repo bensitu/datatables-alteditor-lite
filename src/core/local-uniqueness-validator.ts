@@ -58,10 +58,12 @@ export class LocalUniquenessValidator<
   public validate(
     values: Readonly<EditorValues<TFormValues>>,
     exclusion?: Readonly<{ target: TTarget }>,
+    fieldName?: string,
   ): Readonly<Record<string, string>> {
     const fieldErrors: Record<string, string> = {};
     const candidates: (readonly [UniqueFieldLookup, unknown])[] = [];
     for (const field of this.fields) {
+      if (fieldName !== undefined && field.name !== fieldName) continue;
       const value = lookupPathSegments(values, field.pathSegments).value;
       if (
         value !== undefined &&

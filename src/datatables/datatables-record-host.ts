@@ -43,6 +43,16 @@ import type {
 import type { EditTargetCapture, RemoveTargetCapture } from './row-target-resolution.js';
 import type { Api, RowSelector, Config } from 'datatables.net';
 
+function* loadedRows<TRow extends object>(
+  data: Api<TRow>,
+  excludedPosition: number,
+): Iterable<TRow> {
+  for (let position = 0; position < data.length; position += 1) {
+    const row = data[position];
+    if (position !== excludedPosition && row !== undefined) yield row;
+  }
+}
+
 /** DataTables-backed implementation of the neutral record host contract. */
 export class DataTablesRecordHost<TRow extends object>
   implements
@@ -305,18 +315,17 @@ export class DataTablesRecordHost<TRow extends object>
     exclusion?: Readonly<{ target: DataTablesRecordTarget }>,
   ): Iterable<TRow> | undefined {
     const rows = this.table.rows();
-    const data = rows.data().toArray();
-    if (exclusion === undefined) return data;
-
-    try {
-      const excludedPosition = rows
-        .indexes()
-        .indexOf(this.records.resolve(exclusion.target));
-      return data.filter((_row, position) => position !== excludedPosition);
-    } catch (error: unknown) {
-      if (error instanceof EditorTargetUnavailableError) return undefined;
-      throw error;
+    let excludedPosition = -1;
+    if (exclusion !== undefined) {
+      try {
+        const rowIndex = this.records.resolve(exclusion.target);
+        excludedPosition = rows.indexes().indexOf(rowIndex);
+      } catch (error: unknown) {
+        if (error instanceof EditorTargetUnavailableError) return undefined;
+        throw error;
+      }
     }
+    return loadedRows(rows.data(), excludedPosition);
   }
 
   /** Finds the loaded record target for one live DataTables row object. */
