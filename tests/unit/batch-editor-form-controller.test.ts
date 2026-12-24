@@ -776,7 +776,9 @@ describe('BatchEditorFormController', () => {
   });
 
   it('accepts shared changes after every effective record passes validation', async () => {
-    const validateForm = vi.fn(() => ({ valid: true }) as const);
+    const validateForm = vi
+      .fn(() => ({ valid: true }))
+      .mockReturnValueOnce({ valid: false });
     const validationFields = [
       { label: 'Office', name: 'office', type: 'text' },
     ] satisfies readonly FieldConfig<BatchFormValues>[];
@@ -803,6 +805,13 @@ describe('BatchEditorFormController', () => {
     );
     activeForm.getField('office')?.setValue('Seoul');
 
+    await expect(
+      activeForm.validateForSubmission(new AbortController().signal),
+    ).resolves.toMatchObject({
+      error: { message: ENGLISH_LANGUAGE.batchEdit.validationInvalid },
+      valid: false,
+    });
+    validateForm.mockClear();
     await expect(
       activeForm.validateForSubmission(new AbortController().signal),
     ).resolves.toMatchObject({

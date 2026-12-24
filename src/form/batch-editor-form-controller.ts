@@ -274,6 +274,7 @@ export class BatchEditorFormController<TFormValues extends object> {
       const generalMessages = new Set<string>();
       const formValidator = this.validateForm;
       if (formValidator !== undefined) {
+        const context = Object.freeze({ mode: 'dialog', operation: 'batchEdit', signal });
         for (const original of this.originals) {
           const effectiveValues = buildBatchEffectiveValues(
             original,
@@ -281,29 +282,20 @@ export class BatchEditorFormController<TFormValues extends object> {
             collected.changedFields,
             this.fields,
           );
-          const result = await new FormValidationRunner<TFormValues>({
-            allowedFieldNames: this.configuredFieldNames,
-            collectValues: () => effectiveValues,
-            controllers: [],
-            invalidMessage: this.batchValidationMessage,
-            validateForm: async (values, currentSignal) =>
-              await formValidator(
-                values,
-                Object.freeze({
-                  mode: 'dialog',
-                  operation: 'batchEdit',
-                  signal: currentSignal,
-                }),
-              ),
-          }).run(signal);
+          signal.throwIfAborted();
+          const result = await FormValidationRunner.validateFormResult<TFormValues>(
+            formValidator(effectiveValues, context),
+            this.configuredFieldNames,
+            signal,
+          );
+          signal.throwIfAborted();
           if (!result.valid) {
-            for (const [fieldName, message] of Object.entries(
-              result.error.fieldErrors ?? {},
-            )) {
-              addFieldMessage(fieldName, message);
+            const errors = Object.entries(result.fieldErrors ?? {});
+            for (const [fieldName, message] of errors) {
+              if (typeof message === 'string') addFieldMessage(fieldName, message);
             }
-            if (result.message !== undefined) {
-              generalMessages.add(result.message);
+            if (result.message !== undefined || errors.length === 0) {
+              generalMessages.add(result.message ?? this.batchValidationMessage);
             }
           }
         }

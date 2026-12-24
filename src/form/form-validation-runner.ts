@@ -109,12 +109,12 @@ export class FormValidationRunner<TFormValues extends object> {
     let isFormInvalid = false;
     let message: string | undefined;
     if (this.arguments_.validateForm !== undefined) {
-      const result = await settleWithAbort(
+      const validatedResult = await FormValidationRunner.validateFormResult<TFormValues>(
         this.arguments_.validateForm(values, signal),
+        this.arguments_.allowedFieldNames,
         signal,
       );
       signal.throwIfAborted();
-      const validatedResult = this.validateFormResult(result);
       if (!validatedResult.valid) {
         isFormInvalid = true;
         message = validatedResult.message;
@@ -167,7 +167,14 @@ export class FormValidationRunner<TFormValues extends object> {
     return fieldErrors;
   }
 
-  private validateFormResult(value: unknown): FormValidationResult<TFormValues> {
+  /** Resolves a form validator and checks its messages against configured fields. */
+  public static async validateFormResult<TValues extends object>(
+    result: ReturnType<BoundFormValidator<TValues>>,
+    allowedFieldNames: ReadonlySet<string>,
+    signal: AbortSignal,
+  ): Promise<FormValidationResult<TValues>> {
+    const value: unknown = await settleWithAbort(result, signal);
+    signal.throwIfAborted();
     if (!isPlainCallbackResult(value) || typeof value['valid'] !== 'boolean') {
       throw new EditorConfigurationError(
         'validateForm must return an object with a boolean valid property.',
@@ -200,7 +207,7 @@ export class FormValidationRunner<TFormValues extends object> {
     const fieldErrors: Record<string, string> = {};
     for (const [fieldName, fieldMessage] of Object.entries(rawFieldErrors)) {
       parseFieldPath(fieldName);
-      if (!this.arguments_.allowedFieldNames.has(fieldName)) {
+      if (!allowedFieldNames.has(fieldName)) {
         throw new EditorConfigurationError(
           `validateForm returned an error for unknown field "${fieldName}".`,
         );
@@ -217,7 +224,7 @@ export class FormValidationRunner<TFormValues extends object> {
       fieldErrors,
       valid: false,
       ...(rawMessage === undefined ? {} : { message: rawMessage }),
-    } as FormValidationResult<TFormValues>;
+    } as FormValidationResult<TValues>;
   }
 
   private failure(
