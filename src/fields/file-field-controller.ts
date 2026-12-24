@@ -57,7 +57,7 @@ function selectedFiles(inputElement: HTMLInputElement): readonly File[] {
   return inputElement.files === null ? [] : [...inputElement.files];
 }
 
-function isEmptyFileValue(value: unknown): boolean {
+export function isEmptyFileValue(value: unknown): boolean {
   return value === null || (Array.isArray(value) && value.length === 0);
 }
 

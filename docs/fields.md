@@ -162,10 +162,10 @@ open. `getValue()` always returns `Promise<TValue>`. The controller also provide
 `setValue`, `setVisible`, `setDisabled`, `setReadOnly`, `setRequired`, `focus`,
 `validate`, `clearError`, `showError`, and `destroy`.
 
-Programmatic `setValue()` uses the same representation rules as defaults and Edit
-source values. Invalid types, unavailable choice values, and unsupported file
-values throw `EditorConfigurationError`; values are never accepted through
-coercion. Runtime setters change only the active rendered form and do not modify
+Programmatic `setValue()` uses the same representation rules as defaults.
+Invalid types, unavailable choice values, and unsupported file values throw
+`EditorConfigurationError`. Edit follows these rules except for [stored
+attachments](#files). Runtime setters change only the active rendered form and do not modify
 the original field configuration.
 Number assignments must be finite; `NaN` and either infinity are rejected without
 clearing the current valid input.
@@ -459,6 +459,16 @@ the seed/cache. A matching seed immediately hydrates the selected label,
 invalidates an older resolver, and does not emit a user change.
 
 ## Files
+
+Edit opens with empty file inputs even when the record contains an attachment.
+Display existing attachments separately. A required file field needs a new
+selection. Defaults, Create presets, and `setValue()` cannot preselect files.
+
+With no new selection, an enabled file field returns `null` for a single file
+or `[]` for multiple files. The default Edit merge keeps the stored attachment
+in this case. In `operations.update` or `clientSide.updateRow`, preserve the
+original attachment for an empty selection and handle deletion explicitly.
+If the dialog stays open after a successful save, file inputs reset.
 
 File fields return `File` objects by default, so the library does not read their
 content and does not impose a default budget. Explicit `maxFileBytes` and, for

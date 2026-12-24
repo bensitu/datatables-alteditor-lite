@@ -3,7 +3,9 @@ import {
   normalizeOperationError,
 } from '../core/error-normalization.js';
 import { dispatchEditorEvent } from '../editor/editor-event.js';
+import { isEmptyFileValue } from '../fields/file-field-controller.js';
 import { readHostRecord } from '../host/host-record-reader.js';
+import { lookupPathValue } from '../object-path/get-path-value.js';
 
 import type { AltEditorLiteError } from '../core/alt-editor-lite-error.js';
 import type { AltEditorLiteLanguage } from '../core/alt-editor-lite-language.js';
@@ -16,7 +18,6 @@ import type { AltEditorLite } from '../editor/alt-editor-lite.js';
 import type { EditorErrorReporter } from '../editor/editor-error-reporter.js';
 import type { EditorFormController } from '../form/form-controller.js';
 import type { EditorHost } from '../host/editor-host.js';
-import type { FieldPath } from '../object-path/field-path.js';
 
 export interface DialogEditPresentation {
   startValidation(): void;
@@ -230,11 +231,21 @@ export class DialogEditOperation<
               valid: false,
             };
           }
+          const { fieldValues } = validationResult;
+          const changedFields = options.fields
+            .filter(
+              ({ name, type }) =>
+                fieldValues.has(name) &&
+                !(
+                  type === 'file' &&
+                  isEmptyFileValue(fieldValues.get(name)) &&
+                  lookupPathValue(original, name).found
+                ),
+            )
+            .map(({ name }) => name);
           return {
-            changedFields: [
-              ...validationResult.fieldValues.keys(),
-            ] as FieldPath<TFormValues>[],
-            collectedFieldValues: validationResult.fieldValues,
+            changedFields,
+            collectedFieldValues: fieldValues,
             valid: true,
             values: validationResult.values,
           };

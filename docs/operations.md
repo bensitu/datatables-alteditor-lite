@@ -127,7 +127,8 @@ The default update implementation copies only configured and collected field
 paths. Edited nested branches become new plain objects, unrelated properties are
 preserved, and the original row is not mutated. An enabled field explicitly
 cleared to normalized `undefined` clears that property in the replacement row;
-disabled or unrendered fields remain untouched.
+disabled or unrendered fields remain untouched. An empty [file input](fields.md#files)
+preserves the stored attachment in the default merge.
 
 When both `operations.update` and `clientSide.updateRow` are absent, Edit uses
 that default merge and asks the Host to apply the complete replacement row. With

@@ -300,7 +300,7 @@ export class EditorFormController<
   /** Populates configured fields from nested values. */
   public populate(values: Readonly<DeepPartial<TFormValues>>): void {
     this.assertActive();
-    populateFormValues(this.controllers, values);
+    populateFormValues(this.dependencyFieldByName.values(), values, 'form');
     this.recordMutation();
   }
 
@@ -308,13 +308,14 @@ export class EditorFormController<
    * Populates matching configured paths from a row-shaped source object.
    *
    * This internal boundary keeps `TRow` and `TFormValues` separate: paths
-   * absent from the row retain their configured defaults.
+   * absent from the row retain their configured defaults. File inputs reset
+   * whenever a record is loaded, including after a successful save.
    *
    * @param sourceValues - Row snapshot read through safe configured paths.
    */
   public populateFromSource(sourceValues: Readonly<object>): void {
     this.assertActive();
-    populateFormValues(this.controllers, sourceValues);
+    populateFormValues(this.dependencyFieldByName.values(), sourceValues, 'row');
     this.recordMutation();
   }
 

@@ -663,6 +663,60 @@ describe('AltEditorLite Edit snapshots', () => {
     expect(liveOriginal.name).toBe('Gamma');
   });
 
+  it('preserves stored attachments until a replacement is selected', async () => {
+    interface AttachmentValues {
+      readonly name: string;
+      readonly avatar: string | null;
+      readonly documents: readonly string[];
+    }
+
+    const original = {
+      id: 'row-a',
+      name: 'Alpha',
+      rank: 1,
+      avatar: 'data:text/plain;base64,QQ==',
+      documents: ['data:text/plain;base64,Qg=='],
+    };
+    const { api } = createTestTable('edit-attachments', { data: [original] });
+    const onError = vi.fn();
+    const editor = new AltEditorLite<TestRow, AttachmentValues>(api, {
+      editing: { dialog: { closeOnSuccess: false, enabled: true } },
+      hooks: { onError },
+      fields: [
+        { label: 'Name', name: 'name', type: 'text' },
+        { encoding: 'data-url', label: 'Avatar', name: 'avatar', type: 'file' },
+        {
+          encoding: 'data-url',
+          label: 'Documents',
+          multiple: true,
+          name: 'documents',
+          type: 'file',
+        },
+      ],
+    });
+    activeEditors.add(editor);
+
+    await editor.openEditDialog('#row-a');
+    expect(await editor.getField('avatar')?.getValue()).toBeNull();
+    expect(await editor.getField('documents')?.getValue()).toEqual([]);
+    editor.getField('name')?.setValue('Updated');
+    const replacement = new File(['new'], 'replacement.txt', { type: 'text/plain' });
+    const input = editor.getField('documents')?.element.querySelector('input');
+    if (input === null || input === undefined) throw new Error('Expected a file input.');
+    Object.defineProperty(input, 'files', { configurable: true, value: [replacement] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    submitForm();
+    await vi.waitFor(() => {
+      expect(api.row('#row-a').data()).toEqual({
+        ...original,
+        name: 'Updated',
+        documents: ['data:text/plain;base64,bmV3'],
+      });
+      expect(editor.getState().status).toBe('open');
+    });
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('clears an optional field through the built-in declared-field merge', async () => {
     interface ClearValues {
       readonly rank?: number;

@@ -226,7 +226,10 @@ export class DialogEditingController<
         this.#openCoordinator.assertCurrent(openAbortController);
         await this.#openForm(
           'create',
-          initialValues === undefined ? undefined : createReadonlyRowView(initialValues),
+          (form) => {
+            if (initialValues !== undefined)
+              form.populate(createReadonlyRowView(initialValues));
+          },
           (form) => ({ action: 'create', form }),
           {
             committed: false,
@@ -292,7 +295,9 @@ export class DialogEditingController<
         this.#openCoordinator.assertCurrent(openAbortController);
         await this.#openForm(
           'edit',
-          currentOriginal,
+          (form) => {
+            form.populateFromSource(currentOriginal);
+          },
           (form) => ({
             action: 'edit',
             form,
@@ -642,7 +647,7 @@ export class DialogEditingController<
 
   #openForm(
     action: 'create' | 'edit',
-    sourceValues: Readonly<object> | undefined,
+    populate: (form: EditorFormController<TFormValues>) => void,
     createSession: (
       form: EditorFormController<TFormValues>,
     ) => Extract<
@@ -671,7 +676,7 @@ export class DialogEditingController<
         ),
       createSession,
       errorContext,
-      sourceValues,
+      populate,
     );
   }
 
@@ -720,7 +725,7 @@ export class DialogEditingController<
     constructForm: () => TForm,
     createSession: (form: TForm) => DialogSession<TRow, TFormValues, TTarget>,
     errorContext: EditorErrorHookContext,
-    sourceValues?: Readonly<object>,
+    populate?: (form: EditorFormController<TFormValues>) => void,
   ): Promise<void> {
     const signal = this.#openCoordinator.signal;
     this.arguments_.stateCoordinator.transitionTo({ action, status: 'opening' });
@@ -728,7 +733,7 @@ export class DialogEditingController<
     try {
       signal.throwIfAborted();
       form = constructForm();
-      await this.#prepareForm(form, signal, sourceValues);
+      await this.#prepareForm(form, signal, populate);
       this.#showForm(form, action, signal);
       const session = createSession(form);
       if (action === 'batchEdit' && this.#activeSession !== undefined) {
@@ -772,15 +777,14 @@ export class DialogEditingController<
   async #prepareForm(
     form: EditorFormController<TFormValues> | BatchEditorFormController<TFormValues>,
     signal: AbortSignal,
-    sourceValues?: Readonly<object>,
+    populate?: (form: EditorFormController<TFormValues>) => void,
   ): Promise<void> {
     this.#provisionalForm = form;
     signal.throwIfAborted();
     form.onMutation = () => {
       this.#handleFormMutation();
     };
-    if ('populateFromSource' in form && sourceValues !== undefined)
-      form.populateFromSource(sourceValues);
+    if ('populateFromSource' in form) populate?.(form);
     await settleWithAbort(form.initializeDependencies(), signal);
     if ('rebaseDirtyState' in form)
       await settleWithAbort(form.rebaseDirtyState(), signal);
