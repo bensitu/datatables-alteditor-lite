@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - Unreleased
+
+### Fixed
+
+- Edit dialogs open for records with stored attachments. The default update
+  keeps each attachment until a replacement is selected. File inputs reset
+  after a successful save when the dialog stays open.
+
+### Changed
+
+- Dialogs read each target once when opening without a `beforeOpen` hook.
+- Single-field validation in dialogs checks uniqueness only for the requested
+  field. DataTables uniqueness checks avoid extra copies of loaded rows.
+- Multi-record Edit reuses each candidate snapshot during validation and
+  preserves the order of per-record `validateForm` calls.
+- The optional AG Grid Community peer range now includes 37.x alongside 36.3
+  and later 36.x releases. The examples use AG Grid 37.0.0 and DataTables 3.1.8.
+
 ## [0.11.0] - 2026-12-08
 
 ### Added

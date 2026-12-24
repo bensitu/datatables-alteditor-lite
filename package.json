@@ -1,6 +1,6 @@
 {
   "name": "datatables-alteditor-lite",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Lightweight native record editing for DataTables, AG Grid Community, and application-owned data views.",
   "author": "Ben Situ",
   "homepage": "https://bensitu.github.io/datatables-alteditor-lite/",
