@@ -9,7 +9,7 @@ tests.
 
 Git 2.32 or newer is required for the development commit hooks.
 
-Browser tests use Playwright 1.66.0. When upgrading Playwright, run the custom-field
+Browser tests use Playwright 1.66.1. When upgrading Playwright, run the custom-field
 accessibility test in Firefox on Windows. The Firefox builds bundled with
 Playwright 1.65.x crashed while axe-core examined the dialog.
 
