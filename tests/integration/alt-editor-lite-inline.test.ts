@@ -2025,6 +2025,15 @@ describe('AltEditorLite inline interaction and redraw behavior', () => {
     expect(
       (closeListener.mock.calls[0]?.[0] as CustomEvent<{ reason: string }>).detail.reason,
     ).toBe('redraw');
+
+    // Flush DataTables' deferred child-row state save while the table is mounted.
+    vi.useFakeTimers();
+    try {
+      api.row('#row-a').child.remove();
+      await vi.runOnlyPendingTimersAsync();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('settles inline submission on destruction before an uncooperative result arrives', async () => {
