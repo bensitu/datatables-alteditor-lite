@@ -18,7 +18,7 @@ engine requirement and the peer requirements of the complete toolchain.
 Keep the lockfile and demonstration CDN versions aligned with dependency changes;
 recompute integrity hashes from the exact CDN resources.
 
-The npm override pins minimatch to 11.0.10 to include fixes for the glob-matching
+The npm override pins minimatch to 11.0.31 to include fixes for the glob-matching
 security advisories. The ESLint configuration loads its three enabled import
 checks through exported rule paths from the installed `eslint-plugin-import-x`
 version. When updating the plugin or override, run `npm run lint` to verify the
