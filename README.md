@@ -113,13 +113,13 @@ identify both default assets.
 
 ## Quick start
 
-Import optional extensions before AltEditorLite so their integrations are
-available during registration. The stylesheet import assumes a browser build
-that handles CSS assets:
+Provide a table with `id="users"` and headers for Name and Rank. Add a button
+with `id="create"` to open the Create dialog. Save the following as `users.ts`
+and use a browser build that handles CSS imports. See
+[Getting started](docs/getting-started.md#install) for TypeScript setup.
 
 ```ts
 import { DataTable } from 'datatables.net';
-import 'datatables.net-buttons';
 import 'datatables.net-select';
 import { AltEditorLite, type EditorValues } from 'datatables-alteditor-lite/datatables';
 import 'datatables-alteditor-lite/style.css';
@@ -135,7 +135,7 @@ interface UserForm {
   readonly rank: number;
 }
 
-const table = new DataTable<UserRow>('#users', {
+export const table = new DataTable<UserRow>('#users', {
   columns: [{ data: 'name', render: DataTable.render.text() }, { data: 'rank' }],
   data: [],
   rowId: 'id',
@@ -169,16 +169,9 @@ const editor = new AltEditorLite<UserRow, UserForm>(table, {
   ],
 });
 
-new DataTable.Buttons(table, {
-  buttons: [
-    'altEditorLiteCreate',
-    'altEditorLiteEdit',
-    'altEditorLiteRemove',
-    'altEditorLiteRefresh',
-  ],
-})
-  .container()
-  .prependTo(table.table().container());
+document.querySelector('#create')?.addEventListener('click', () => {
+  void editor.openCreateDialog();
+});
 ```
 
 Create requires either `clientSide.createRow` or `operations.create`. Edit safely
@@ -215,6 +208,30 @@ const dataTablesApi = editor.dataTablesHost.unwrap();
 ```
 
 Code using `unwrap()` is intentionally DataTables-specific.
+
+### Optional Buttons toolbar
+
+Load Buttons before the editor registers with DataTables. If your TypeScript
+build reports a duplicate index signature in the DataTables and Buttons
+declarations, keep the toolbar in a JavaScript entry outside the TypeScript
+project. This entry imports the compiled `users.js` from the example above.
+
+```js
+import { DataTable } from 'datatables.net';
+import 'datatables.net-buttons';
+import { table } from './users.js';
+
+new DataTable.Buttons(table, {
+  buttons: [
+    'altEditorLiteCreate',
+    'altEditorLiteEdit',
+    'altEditorLiteRemove',
+    'altEditorLiteRefresh',
+  ],
+})
+  .container()
+  .prependTo(table.table().container());
+```
 
 ## Standalone usage
 

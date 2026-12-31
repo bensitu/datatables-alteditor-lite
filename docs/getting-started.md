@@ -22,14 +22,25 @@ DataTables is marked as an optional peer so applications using the neutral root
 or `/standalone` entry do not install it. Applications importing `/datatables`
 must install a compatible DataTables runtime.
 
-DataTables' published TypeScript declarations reference jQuery types for its
-optional compatibility API. Projects that type-check dependencies with
-`skipLibCheck: false` must also install the type-only package; it does not add a
-runtime dependency:
+When importing `/datatables` in Node.js without a browser window, use DataTables
+3.1 with matching extensions. With DataTables 3.0, load the integration in the
+browser. Creating an editor requires a browser DOM.
+
+DataTables 3.0 references jQuery types for its optional compatibility API.
+If TypeScript reports that `JQuery` is not generic, install the type declarations
+and include `jquery` in `compilerOptions.types` if your project limits global
+types. This does not add a runtime dependency.
 
 ```bash
 npm install --save-dev @types/jquery
 ```
+
+DataTables and Buttons can both declare a string index signature on
+`ExtButtons`. If strict type checking reports this conflict, load Buttons and
+create the toolbar in a JavaScript entry outside the TypeScript project.
+The [toolbar example](../README.md#optional-buttons-toolbar) keeps the editor
+and row definitions in TypeScript. Applications using their own controls can
+omit Buttons entirely.
 
 Import DataTables, its explicit auto-registering integration entry, and the
 stylesheet. These examples assume a browser build that handles CSS imports.
