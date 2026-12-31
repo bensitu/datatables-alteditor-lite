@@ -740,6 +740,37 @@ describe('AltEditorLite Edit snapshots', () => {
     expect(api.row('#row-a').data()).toHaveProperty('rank', undefined);
   });
 
+  it.each(['edit', 'remove'] as const)(
+    'protects a newer record with the same ID during local %s',
+    async (action) => {
+      const onError = vi.fn();
+      const { api, editor } = createCrudEditor('concurrent-change', {
+        hooks: { onError },
+      });
+      if (action === 'edit') {
+        await editor.openEditDialog('#row-a');
+        editor.getField('name')?.setValue('Edited');
+      } else {
+        await editor.openRemoveDialog(['#row-a']);
+      }
+      const newer = { id: 'row-a', name: 'Alpha', rank: 10 };
+      api.row('#row-a').data(newer).draw(false);
+      if (action === 'edit') submitForm();
+      else confirmRemove();
+
+      await vi.waitFor(() => {
+        expect(onError).toHaveBeenCalledWith(
+          expect.objectContaining({ code: 'TARGET_UNAVAILABLE', retryable: false }),
+          expect.objectContaining({
+            committed: false,
+            persistenceOutcome: 'not-attempted',
+          }),
+        );
+      });
+      expect(api.row('#row-a').data()).toEqual(newer);
+    },
+  );
+
   it('keeps a uniquely identified target usable after external replacement', async () => {
     const updateOperation = vi.fn(
       (_values: Readonly<Partial<CrudValues>>, original: Readonly<TestRow>) => original,

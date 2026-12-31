@@ -5,6 +5,7 @@ import {
 } from '../error-normalization.js';
 import { freezeEditorValues } from '../freeze-editor-values.js';
 import { mergeDeclaredFieldValues } from '../merge-declared-field-values.js';
+import { assertCurrentSnapshots } from '../readonly-row-view.js';
 
 import type { MaybePromise } from '../../contracts/field-value.js';
 import type { AltEditorLiteError } from '../alt-editor-lite-error.js';
@@ -38,7 +39,7 @@ export interface EditOperationRunArguments<
   readonly original: Readonly<TRow>;
   readonly target: Readonly<EditorOperationTarget>;
   readonly presentation: EditPresentationAdapter<TRow, TFormValues>;
-  readonly revalidateTarget: (signal: AbortSignal) => MaybePromise<void>;
+  readonly revalidateTarget: (signal: AbortSignal) => MaybePromise<Readonly<TRow>>;
   readonly commit: (
     row: TRow,
     request: OwnedOperationRequest<'edit'>,
@@ -110,9 +111,7 @@ export class EditOperationRunner<TRow extends object, TFormValues extends object
         target: runArguments.target,
         values: freezeEditorValues(validation.values),
       });
-      await Promise.resolve(
-        runArguments.revalidateTarget(request.abortController.signal),
-      );
+      await runArguments.revalidateTarget(request.abortController.signal);
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
@@ -137,9 +136,7 @@ export class EditOperationRunner<TRow extends object, TFormValues extends object
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
-      await Promise.resolve(
-        runArguments.revalidateTarget(request.abortController.signal),
-      );
+      await runArguments.revalidateTarget(request.abortController.signal);
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
@@ -150,11 +147,16 @@ export class EditOperationRunner<TRow extends object, TFormValues extends object
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
-      await Promise.resolve(
-        runArguments.revalidateTarget(request.abortController.signal),
-      );
+      const current = await runArguments.revalidateTarget(request.abortController.signal);
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
+      }
+      if (this.operations?.update === undefined) {
+        assertCurrentSnapshots(
+          [transaction.original],
+          [current],
+          this.language.errors.targetUnavailable,
+        );
       }
 
       phase = 'commit';

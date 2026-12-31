@@ -316,6 +316,10 @@ be resolved explicitly. Completed ColReorder operations rebuild mappings without
 recreating the editor. All updates are non-optimistic and reuse one persistence
 transaction. See [Editing](docs/editing.md) and [Lifecycle hooks](docs/hooks.md).
 
+Local Edit and Remove stop if the record has changed since opening. Reopen the
+record to review the latest values. For remote writes, enforce a version check
+on the server. See [Concurrent changes](docs/operations.md#concurrent-changes).
+
 ## Dynamic forms
 
 Dialog forms can clone an application template and place fields into

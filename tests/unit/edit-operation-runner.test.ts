@@ -28,7 +28,7 @@ describe('edit operation runner', () => {
         dispatchSubmit: vi.fn(),
         dispatchSuccess: vi.fn(),
         reportError,
-        revalidateTarget: () => undefined,
+        revalidateTarget: () => ({ name: 'Original' }),
         presentation: {
           startValidation: vi.fn(),
           setBusy: vi.fn(),

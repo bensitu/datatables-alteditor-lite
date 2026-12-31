@@ -2,6 +2,7 @@ import {
   InternalOperationAbort,
   normalizeOperationError,
 } from '../core/error-normalization.js';
+import { assertCurrentSnapshots } from '../core/readonly-row-view.js';
 import { dispatchEditorEvent } from '../editor/editor-event.js';
 import { readHostRecords } from '../host/host-record-reader.js';
 
@@ -99,6 +100,17 @@ export class DialogRemoveOperation<
             rows,
             this.arguments_.operationOwner.context(request),
           ),
+        );
+      } else {
+        const current = await readHostRecords(
+          this.arguments_.host,
+          targets,
+          request.abortController.signal,
+        );
+        assertCurrentSnapshots(
+          rows,
+          current,
+          this.arguments_.language.errors.targetUnavailable,
         );
       }
       if (!this.owns(request)) {

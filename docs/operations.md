@@ -142,6 +142,23 @@ Inline `refresh` mode requires both `operations.update` and
 `operations.refresh`; it persists first and then lets the refresh operation
 provide the canonical table data.
 
+### Concurrent changes
+
+Without the corresponding `operations.update`, `operations.updateMany`, or
+`operations.remove` callback, the editor compares the latest Host data with
+the opening snapshot before applying a local change. This includes inline
+edits and rows built by `clientSide.updateRow`. If any target has changed,
+the editor reports `TARGET_UNAVAILABLE` and applies none of the changes.
+Close the editor and reopen the affected records to review the latest values.
+
+The comparison checks plain objects and arrays recursively. It compares native
+objects and class instances by reference. Replace these values or increment
+a record version when changing their contents in place.
+
+For remote writes, use the original record version in a conditional request
+such as HTTP `If-Match`. The server must check the version and perform the
+write atomically. For a batch, check every version before committing any row.
+
 ## Multi-record Edit
 
 ```ts

@@ -79,7 +79,7 @@ function createRunArguments(presentation: ReturnType<typeof createPresentation>)
     presentation,
     recordTargets: ['a', 'b'] as const,
     reportError: vi.fn<ReportErrorCallback>(),
-    revalidateTargets: vi.fn(),
+    revalidateTargets: vi.fn(() => Promise.resolve(originals)),
     targets: operationTargets,
   };
 }
@@ -265,8 +265,8 @@ describe('batch edit operation runner', () => {
     const presentation = createPresentation();
     const runArguments = createRunArguments(presentation);
     runArguments.revalidateTargets
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce(originals)
+      .mockResolvedValueOnce(originals)
       .mockRejectedValueOnce(new Error('Target unavailable.'));
 
     const result = await runner.run(runArguments);

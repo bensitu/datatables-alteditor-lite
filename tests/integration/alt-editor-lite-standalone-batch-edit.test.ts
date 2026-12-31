@@ -68,6 +68,41 @@ describe('AltEditorLite Standalone batch edit', () => {
     await expect(editor.getField('name')?.getValue()).resolves.toBe('Alpha');
   });
 
+  it('keeps the whole batch unchanged when a nested value changes before submission', async () => {
+    let city = 'Osaka';
+    const applyUpdates = vi.fn();
+    const onError = vi.fn();
+    const host = new StandaloneHost<RecordRow, string>({
+      read: (id) => ({
+        id,
+        name: 'Alpha',
+        profile: { city: id === 'a' ? 'Tokyo' : city },
+      }),
+      applyUpdates,
+    });
+    editor = new AltEditorLite(host, {
+      fields: [{ label: 'Name', name: 'name', type: 'text' }],
+      hooks: {
+        beforeSubmit: () => {
+          city = 'Kyoto';
+        },
+        onError,
+      },
+    });
+    await editor.openBatchEditDialog(['a', 'b']);
+    editor.getField('name')?.setValue('Updated');
+    document
+      .querySelector<HTMLFormElement>('.alteditor-lite-batch-form')
+      ?.requestSubmit();
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'TARGET_UNAVAILABLE' }),
+        expect.objectContaining({ committed: false }),
+      );
+    });
+    expect(applyUpdates).not.toHaveBeenCalled();
+  });
+
   it('applies one common value to ordered explicit targets', async () => {
     const records = new Map<string, RecordRow>([
       ['record-a', { id: 'record-a', name: 'Alpha' }],

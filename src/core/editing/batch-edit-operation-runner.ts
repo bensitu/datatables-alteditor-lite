@@ -10,6 +10,7 @@ import {
 } from '../error-normalization.js';
 import { freezeEditorValues } from '../freeze-editor-values.js';
 import { mergeDeclaredFieldValues } from '../merge-declared-field-values.js';
+import { assertCurrentSnapshots } from '../readonly-row-view.js';
 
 import { createBatchRowValidator } from './validate-batch-rows.js';
 
@@ -49,7 +50,9 @@ export interface BatchEditOperationRunArguments<
   readonly recordTargets: readonly TTarget[];
   readonly targets: readonly Readonly<EditorOperationTarget>[];
   readonly presentation: BatchEditPresentationAdapter<TRow, TFormValues>;
-  readonly revalidateTargets: (signal: AbortSignal) => MaybePromise<void>;
+  readonly revalidateTargets: (
+    signal: AbortSignal,
+  ) => MaybePromise<readonly Readonly<TRow>[]>;
   readonly commit: (
     rows: readonly TRow[],
     request: OwnedOperationRequest<'batchEdit'>,
@@ -133,9 +136,7 @@ export class BatchEditOperationRunner<TRow extends object, TFormValues extends o
         return { status: 'unchanged' };
       }
 
-      await Promise.resolve(
-        runArguments.revalidateTargets(request.abortController.signal),
-      );
+      await runArguments.revalidateTargets(request.abortController.signal);
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
@@ -165,9 +166,7 @@ export class BatchEditOperationRunner<TRow extends object, TFormValues extends o
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
-      await Promise.resolve(
-        runArguments.revalidateTargets(request.abortController.signal),
-      );
+      await runArguments.revalidateTargets(request.abortController.signal);
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
@@ -178,11 +177,18 @@ export class BatchEditOperationRunner<TRow extends object, TFormValues extends o
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
       }
-      await Promise.resolve(
-        runArguments.revalidateTargets(request.abortController.signal),
+      const current = await runArguments.revalidateTargets(
+        request.abortController.signal,
       );
       if (!this.operationOwner.owns(request)) {
         return { status: 'aborted' };
+      }
+      if (this.operations?.updateMany === undefined) {
+        assertCurrentSnapshots(
+          transaction.originals,
+          current,
+          this.language.errors.targetUnavailable,
+        );
       }
 
       phase = 'commit';

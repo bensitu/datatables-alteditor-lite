@@ -106,6 +106,11 @@ does not leave a partial form mounted. The editor may read a target more than
 once as identity is checked around callbacks and persistence, so implementations
 should be side-effect free and return the latest canonical record on every call.
 
+Local Edit and Remove use the final read to detect
+[concurrent changes](operations.md#concurrent-changes). If an asynchronous
+Host can receive updates between that read and the write, check the expected
+version again when applying the change.
+
 `applyCreate`, `applyUpdate`, and `applyRemove` receive canonical operation
 results after persistence succeeds. Each callback may return synchronously or
 with a promise. Resolve only after the application-owned presentation is stable.

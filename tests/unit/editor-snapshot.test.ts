@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EditorConfigurationError } from '../../src/core/alt-editor-lite-error.js';
+import { assertCurrentSnapshots } from '../../src/core/readonly-row-view.js';
 import {
   createEditTargetSnapshot,
   createReadonlyRowView,
@@ -98,6 +99,20 @@ describe('editor snapshots', () => {
     expect(readonlyRow).toEqual(row);
     expect(readonlyRow).not.toBe(row);
     expect(Object.isFrozen(readonlyRow)).toBe(true);
+  });
+
+  it('detects array changes in cyclic records while ignoring non-enumerable metadata', () => {
+    const row = { id: 'row-a', links: [] as object[] };
+    row.links.push(row);
+    const snapshot = createReadonlyRowView(row);
+    Object.defineProperty(row, 'metadata', { value: 1 });
+    const verify = () => {
+      assertCurrentSnapshots([snapshot], [row], 'Record changed.');
+    };
+
+    expect(verify).not.toThrow();
+    row.links.push({ id: 'row-b' });
+    expect(verify).toThrow('Record changed.');
   });
 
   it('accepts only connected row nodes owned by the table', () => {

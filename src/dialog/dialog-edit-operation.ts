@@ -254,9 +254,7 @@ export class DialogEditOperation<
       reportError: (error, context, publishEvent) => {
         errorReporter.report(error, context, publishEvent);
       },
-      revalidateTarget: async (signal) => {
-        await readHostRecord(host, recordTarget, signal);
-      },
+      revalidateTarget: (signal) => readHostRecord(host, recordTarget, signal),
       target,
     });
   }

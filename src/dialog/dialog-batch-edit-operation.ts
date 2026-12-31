@@ -226,9 +226,9 @@ export class DialogBatchEditOperation<
       reportError: (error, context, publishEvent) => {
         errorReporter.report(error, context, publishEvent);
       },
-      revalidateTargets: async (signal) => {
+      revalidateTargets: (signal) => {
         host.assertBatchUpdateAvailable?.();
-        await readHostRecords(host, recordTargets, signal);
+        return readHostRecords(host, recordTargets, signal);
       },
       targets,
     });

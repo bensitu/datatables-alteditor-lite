@@ -157,7 +157,12 @@ export class InlineCommitCoordinator<TRow extends object, TFormValues extends ob
       presentation,
       reportError: this.arguments_.reportError,
       revalidateTarget: () => {
-        host.resolveInlineTarget(session.capture, mappings, targetUnavailableMessage);
+        const index = host.resolveInlineTarget(
+          session.capture,
+          mappings,
+          targetUnavailableMessage,
+        );
+        return this.arguments_.table.row(index).data();
       },
       target,
     });
