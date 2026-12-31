@@ -2,10 +2,7 @@ import { FormValidationRunner } from './form-validation-runner.js';
 
 import type { EditorValues } from '../core/editor-values.js';
 import type { ManagedFieldController } from '../fields/managed-field-controller.js';
-import type {
-  LocalUniqueValidator,
-  ValidationExecutionResult,
-} from './form-validation-runner.js';
+import type { LocalUniqueValidator } from './form-validation-runner.js';
 
 export type { LocalUniqueValidator } from './form-validation-runner.js';
 
@@ -34,7 +31,7 @@ export async function validateEditorForm<TFormValues extends object>(
   validateUnique: LocalUniqueValidator<TFormValues> | undefined,
   invalidMessage: string,
 ): Promise<EditorFormValidationResult> {
-  const result: ValidationExecutionResult<TFormValues> = await new FormValidationRunner({
+  const result = await new FormValidationRunner({
     allowedFieldNames: new Set(controllers.map(({ name }) => name)),
     collectValues,
     controllers,

@@ -34,7 +34,7 @@ export async function refreshDataTable<TRow extends object>(
     return;
   }
 
-  const ajax: unknown =
+  const ajax =
     recoveryError === undefined
       ? (table.init() as DataTableInitialization).ajax
       : table.ajax.url();

@@ -13,7 +13,7 @@ export function resolveFieldValueComparator<TFormValues extends object>(
       Array.isArray(left) &&
       Array.isArray(right) &&
       left.length === right.length &&
-      left.every((value: unknown, index: number) => Object.is(value, right[index]));
+      left.every((value: unknown, index) => Object.is(value, right[index]));
   }
   return Object.is;
 }

@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The optional AG Grid Community peer range now includes 37.x alongside 36.3
   and later 36.x releases. The examples use AG Grid 37.0.0 and DataTables 3.1.8.
 - Development tools now use patched versions of `js-yaml` and `minimatch`.
+- Linting now uses `eslint-plugin-import-x` 4.20.5 and `typescript-eslint`
+  8.79.0. The public TypeScript declarations are unchanged.
 
 ## [0.11.0] - 2026-12-08
 

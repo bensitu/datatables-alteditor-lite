@@ -3,7 +3,7 @@ import { AltEditorLiteError, isAltEditorLiteError } from './alt-editor-lite-erro
 import type { AltEditorLiteLanguage } from './alt-editor-lite-language.js';
 
 /** Signal used when normalization is not associated with cancellable work. */
-export const NEVER_ABORTED_SIGNAL: AbortSignal = new AbortController().signal;
+export const NEVER_ABORTED_SIGNAL = new AbortController().signal;
 
 /** Preserves thrown errors and wraps other rejection values without coercion. */
 export function normalizeRejectedReason(error: unknown): Error {
